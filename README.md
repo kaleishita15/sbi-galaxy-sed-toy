@@ -1,94 +1,84 @@
-# sbi_sed_toy
+# sbi-galaxy-sed-toy
 
-**Exploratory preparatory study in toy models. Not a research result.**
+> Exploratory preparatory study in toy models. Not a research result.
 
-How close is a neural posterior estimator (NPE) to the exact posterior in a toy galaxy SED model, and where does it fail?
+How close is a neural posterior estimator (NPE) to the exact posterior in a toy galaxy-SED model, and where does it fail?
+
+![Key figure: NPE-only coverage under noise misspecification](figures/phase4_misspec_npe_coverage.png)
+
+The earlier `phase4_noise_degradation.png` was excluded: it came from the reference-sampler artifact described in the audit.
 
 ## Headline results
 
-- In the toy **linear-Gaussian** model, NPE matches the exact posterior: C2ST mean **0.514** at 10⁶ simulations; 95% of held-out observations are below 0.55.
-- Calibration is close to nominal: 68% / 95% coverage **0.684 / 0.957**; information agrees with the closed form to **0.7%**, reported in **nats**.
-- Noise misspecification breaks calibration: with 2× underestimated noise, 68% coverage falls to **0.433**, versus **0.710** for matched noise.
-- The **nonlinear** NPE is calibrated against the simulator's true θ (**0.686 / 0.948**), but its density comparison with the grid reference remains unresolved (KL ≈ **0.24 nats**, stable across resolutions).
+- **Matches the exact posterior (linear-Gaussian toy model):** C2ST **0.514** at 10⁶ simulations (**0.530** at 10⁵).
+- **Calibrated:** 68% / 95% coverage **0.684 / 0.957**; SBC ranks centred near 0.5.
+- **Information content:** NPE-estimated mutual information within **0.7%** of the closed form (nats).
+- **Noise misspecification:** 2× underestimated noise drops 68% coverage to **0.433**, versus **0.710** for matched noise.
+- **Not resolved:** on the nonlinear model, NPE is calibrated against true parameters (**0.686 / 0.948**), but its density disagrees with the grid reference (KL ≈ **0.24 nats**). The previously reported 7.78 nats came from an inconsistent early implementation and is superseded.
 
-![Coverage under noise misspecification](figures/phase4_misspec_npe_coverage.png)
+## Scope and what this does not claim
 
-## Reproduce
+This is an exploratory toy-model study, not research on real galaxies and not peer reviewed. No real photometry is used anywhere. The age–dust degeneracy is a deliberate test feature of the linear model. I do **not** claim agreement between the nonlinear NPE and a nonlinear ground-truth posterior; the grid-density comparison is unresolved.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-./run_all.sh
-```
+## Model
 
-- Full run: roughly **45–60 minutes** on one CPU core. No GPU is needed. The 10⁶-simulation Phase 2 run is the slow part.
-- Quick check: `./run_all.sh --quick` uses 10⁴ / 10⁵ budgets and writes `*_quick` outputs, usually **5–8 minutes**.
-- All seeds are fixed in the scripts. Results and figures are written to `results/` and `figures/`.
+- Parameters: log stellar mass, dust `A_V`, age.
+- Bands: `u, g, r, i, z`.
+- Linear-Gaussian: `x = Aθ + b + ε`, with a deliberate age–dust degeneracy (column correlation **0.999268**, condition number **147.17**).
+- Nonlinear: `flux = 10**logM × base(age) × 10**(-0.4 k_b A_V)`, observed as `x = log10(flux / 1e9)`; `k_b = [4.8, 3.6, 2.8, 2.0, 1.4]`.
+- Noise level: linear per-band `σ = [0.05, 0.04, 0.04, 0.05, 0.06]`, giving approximate S/N **175 / 164 / 118 / 52 / 15** at the prior-mean flux. Nonlinear noise is Gaussian in log flux with `σ_log = [0.00695, 0.00608, 0.00521, 0.00521, 0.00608]` dex, about **1.2–1.6%** flux error (S/N ≈ 60–80).
+- Priors: `θ ~ N([10, 1, 5], diag(0.5², 0.6², 1.5²))` for both models; the final scripts use an untruncated Gaussian age prior.
 
-Status: Phases 1–3 are **Success**. Phase 4 is **Success for NPE calibration and misspecification degradation**, with the nonlinear grid-density comparison explicitly unresolved.
+## Methods
 
-## Limitations and what this does not claim
+- Exact posterior: `S_post = (S0⁻¹ + Aᵀ Sn⁻¹ A)⁻¹`, `m_post = S_post (S0⁻¹ μ0 + Aᵀ Sn⁻¹ (x − b))`.
+- NPE: `sbi` 0.28.0 with a masked autoregressive flow (`MAFConfig`), trained on 10⁴, 10⁵ and 10⁶ simulations; the prior passed to `sbi` matches the simulator prior. Seeds are fixed in the scripts (e.g. 42, 123, 2026, 101).
+- Metrics: C2ST, posterior mean/width errors, Gaussian-approximation KL for Phase 2, discrete quadrature KL for Phase 4, coverage, SBC ranks, and mutual information in **nats**.
 
-- This is an exploratory toy study, not a scientific result about real galaxies.
-- The linear model has a built-in dust–age degeneracy; that is a deliberate test feature, not an astrophysical finding.
-- The Gaussian-entropy information estimate agrees with the closed form partly because the true posterior is Gaussian. It checks the network's posterior covariance; it is not evidence that the estimator works on non-Gaussian posteriors. The kNN entropy estimator failed here (negative estimated information) and is reported only as a known limitation of that estimator in this setting.
-- Do not claim agreement between the nonlinear NPE and a nonlinear ground-truth posterior. The grid-density comparison is still unresolved.
-- The early Phase 4 C2ST/coverage numbers are excluded because they were reference-sampler artefacts, not measurements.
+## Results by phase
 
-## Details by phase
+### Phase 1: Exact posterior validation
 
-### Phase 1 — toy forward model and exact posterior
+| Check | Result |
+|---|---:|
+| Whitened residual mean (all bands) | −0.000844 |
+| Whitened residual variance (all bands) | 1.000938 |
+| Per-band whitened mean range | −0.00403 to 0.00476 |
+| Per-band whitened variance range | 0.99305 to 1.00890 |
+| Posterior-space z mean | [−0.006, −0.038, 0.037] |
+| Posterior-space z variance | [1.029, 1.002, 0.996] |
+| Correct posterior marginal coverage (68 / 95) | 0.680 / 0.948 |
+| Perturbed posterior marginal coverage (68 / 95) | **0.544 / 0.874** |
 
-`x = Aθ + b + ε`, with θ = (log stellar mass, dust A_V, age) and five bands `(u, g, r, i, z)`. The dust and age columns of `A` are nearly collinear.
-
-- `A` condition number: **147.17**
-- dust–age column correlation: **0.999268**
-- whitened residual mean / variance over 10⁵ draws: **−0.000844 / 1.000938**
+The sensitivity test shifted the posterior mean by `[0, 0.5, 0.5]` in dust and age, about one posterior standard deviation along the degenerate direction. Coverage visibly fails, confirming the check is sensitive to posterior misspecification.
 
 Outputs: `results/phase1_validation.json`, `figures/phase1_posterior_example.png`.
 
-### Phase 2 — NPE vs analytic posterior
+### Phase 2: NPE vs exact posterior
 
-| Simulations | C2ST mean | C2ST median | C2ST < 0.55 | Mean posterior L2 error |
-|---:|---:|---:|---:|---:|
-| 10⁴ | 0.587 | 0.572 | 29% | 0.241 |
-| 10⁵ | 0.530 | 0.522 | 80% | 0.028 |
-| 10⁶ | 0.514 | 0.513 | 95% | 0.030 |
+| Sims | C2ST mean | C2ST median | C2ST < 0.55 | Mean L2 error | KL (Gaussian approx.) |
+|---:|---:|---:|---:|---:|---:|
+| 10⁴ | 0.587 | 0.572 | 29% | 0.241 | 0.177 |
+| 10⁵ | 0.530 | 0.522 | 80% | 0.028 | 0.046 |
+| 10⁶ | 0.514 | 0.513 | 95% | 0.030 | 0.022 |
 
-Most residual error is orthogonal to the dust–age degenerate direction, not along it. MC KL was unavailable; the reported KL values are Gaussian-approximation diagnostics only.
+Most residual error is orthogonal to the dust–age degenerate direction, not along it. Monte-Carlo KL was unavailable; the KL column is a Gaussian approximation only.
 
-Outputs: `results/phase2_summary.json`, `figures/phase2_metrics_vs_sims.png`, `figures/phase2_c2st_distribution.png`.
+### Phase 3: Calibration and information
 
-### Phase 3 — calibration and information
+![Information vs bands](figures/phase3_info_vs_bands.png)
 
-- Exact posterior coverage: 68% = **0.670**, 95% = **0.950**
-- NPE coverage: 68% = **0.684**, 95% = **0.957**
+- Exact posterior coverage: 68% = **0.670**, 95% = **0.950**.
+- NPE coverage: 68% = **0.684**, 95% = **0.957**.
 - SBC rank means are approximately 0.5.
+- Closed-form information by band count (nats): **2.623, 4.882, 5.768, 6.311, 6.648**.
+- Gaussian-entropy estimate: **6.601 nats**, relative error **0.7%**.
 
-Closed-form information by band count (nats): **2.623, 4.882, 5.768, 6.311, 6.648**. The Gaussian-entropy estimate from NPE is **6.601 nats**, a **0.7%** relative error. The units are nats throughout; kNN entropy is a diagnostic only here.
+The Gaussian-entropy agreement partly reflects the Gaussian true posterior: it checks the network's covariance, not general entropy estimation. The kNN estimator failed badly here (−8.399 nats estimated information), a known limitation of that estimator under correlated samples, dimension and scaling.
 
 Outputs: `results/phase3_summary.json`, `figures/phase3_info_vs_bands.png`, `figures/phase3_coverage.png`, `figures/phase3_sbc_ranks.png`.
 
-### Phase 4 — nonlinear model, reference audit and misspecification
-
-The first nonlinear grid comparison gave C2ST ≈ 1.0 and near-100% coverage. The audit showed the reference sampler, not the NPE, was responsible:
-
-- grid probabilities sum to **1.0**;
-- on the Phase 1 model, grid coverage is **0.682 / 0.951**;
-- C2ST against the exact posterior is **0.981** for lattice samples and **0.891** for jittered samples, even though the density is right;
-- independent NPE-only SBC on the nonlinear simulator gives **0.686 / 0.948** against true θ.
-
-C2ST against grid samples was therefore dropped. Density-based KL was validated on Phase 1, where quadrature gives ≈ 0 at both 31³ and 51³. For the nonlinear model:
-
-| Grid | KL(grid ‖ NPE), nats |
-|---:|---:|
-| 31³ | 0.240 |
-| 51³ | 0.240 |
-
-It is stable but not zero, so it is reported as unresolved rather than as ground-truth agreement.
-
-Noise misspecification was then measured with NPE-only coverage (no grid):
+### Phase 4: Nonlinear model and misspecification
 
 | Test noise | 68% coverage | 95% coverage |
 |---|---:|---:|
@@ -96,9 +86,35 @@ Noise misspecification was then measured with NPE-only coverage (no grid):
 | Student-t, ν=3 | 0.778 | 0.968 |
 | Gaussian noise 2× too large | 0.433 | 0.756 |
 
-The matched case passes the sanity bar. Heavy-tailed noise is conservative; underestimated noise produces clear under-coverage.
+Student-t noise was standardized by dividing by `sqrt(3)` so it has unit variance, then scaled by the same `σ_log` as the matched Gaussian case. Heavy tails make coverage conservative; underestimated noise produces clear under-coverage. Independent NPE-only SBC on the nonlinear simulator against true θ gives **0.686 / 0.948**.
 
-Outputs: `results/phase4_reference_audit.json`, `results/phase4_refined_summary.json`, `figures/phase4_grid_jitter_check.png`, `figures/phase4_npe_only_sbc.png`, `figures/phase4_density_kl.png`, `figures/phase4_misspec_npe_coverage.png`.
+Outputs: `results/phase4_reference_audit.json`, `results/phase4_refined_summary.json`, `figures/phase4_npe_only_sbc.png`, `figures/phase4_misspec_npe_coverage.png`.
+
+## Audit: what went wrong and how I found it
+
+The first nonlinear grid comparison gave C2ST ≈ 1.0 and coverage ≈ 100%. That was a reference-sampler artifact, not a model failure. On the Phase 1 model, where the exact posterior is known, the grid density was correct (probabilities summed to 1.0; coverage 0.682 / 0.951), but samples were trivially separable: C2ST **0.981** for lattice cell centres and **0.891** even after cell jittering.
+
+I therefore stopped using C2ST against grid samples. The replacement was density-based discrete KL over grid cell probabilities, validated to be ≈ 0 on Phase 1 at 31³ and 51³. On the nonlinear model, KL(grid ‖ NPE) is **0.240 / 0.240 nats** at 31³ / 51³. It is stable but not zero, so it is reported as unresolved rather than as ground-truth agreement. The earlier 7.78 nats value used an inconsistent simulator/quadrature version and is not used.
+
+Outputs: `figures/phase4_grid_jitter_check.png`, `figures/phase4_density_kl.png`.
+
+## Limitations
+
+- Toy models only; no real photometry.
+- Nonlinear NPE-vs-grid KL (**0.240 nats**) is unresolved. Possible causes include a grid centred on the NPE posterior rather than the true posterior, flow-density leakage outside the prior support, a narrow degenerate direction that is hard to resolve, and finite grid resolution. A long MCMC/dynesty reference is the natural next check.
+- Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.
+- Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.
+- Not peer reviewed.
+
+## Reproduce
+
+```bash
+pip install -r requirements.txt
+bash run_all.sh          # full run: CPU-only, roughly 45–60 minutes
+bash run_all.sh --quick  # reduced run for a quick check, roughly 5–8 minutes
+```
+
+Seeds are fixed. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.
 
 ## Repository layout
 
@@ -109,16 +125,18 @@ sbi_sed_toy/
 ├── LICENSE
 ├── .gitignore
 ├── run_all.sh
-├── src/model.py
-├── scripts/
-│   ├── phase1_check.py
-│   ├── phase1_plot.py
-│   ├── phase2_train_eval.py
-│   ├── phase3_calibration_info.py
-│   ├── phase4_reference_audit.py
-│   └── phase4_density_and_misspec.py
-├── results/        # small summary JSONs only
-└── figures/        # plots referenced above
+├── src/model.py                 # linear and nonlinear simulators
+├── scripts/                     # phase scripts, audit and density-KL checks
+├── results/                     # small summary JSONs only
+└── figures/                     # plots referenced above
 ```
 
-Trained checkpoints, large simulation arrays, `phase2_detailed.json`, virtual environments, caches and superseded early diagnostics are excluded via `.gitignore`.
+## Background and references
+
+- Cranmer, Brehmer & Louppe (2020), *The frontier of simulation-based inference*, PNAS 117, 30055–30062.
+- Conroy (2013), *Modeling the Panchromatic Spectral Energy Distributions of Galaxies*, ARA&A 51, 393.
+- Tejero-Cantero et al. (2020), *sbi: A toolkit for simulation-based inference*, JOSS 5(52), 2505.
+
+## Author and license
+
+Ishita Kale · [email or LinkedIn] · MIT License (see `LICENSE`).

@@ -112,7 +112,36 @@
       0.002621379091613963,
       0.2623289705643616,
       0.263571442647871
+    ],
+    "marginal_coverage68_per_dim": [
+      0.6595,
+      0.6905,
+      0.69
+    ],
+    "marginal_coverage95_per_dim": [
+      0.948,
+      0.948,
+      0.949
     ]
+  },
+  "sensitivity_perturbed_posterior": {
+    "delta_mu": [
+      0.0,
+      0.5,
+      0.5
+    ],
+    "marginal_coverage68_per_dim": [
+      0.6595,
+      0.4755,
+      0.497
+    ],
+    "marginal_coverage95_per_dim": [
+      0.948,
+      0.827,
+      0.8485
+    ],
+    "marginal_coverage68_mean": 0.544,
+    "marginal_coverage95_mean": 0.8744999999999999
   },
   "marginal_x_check": {
     "pred_mean": [

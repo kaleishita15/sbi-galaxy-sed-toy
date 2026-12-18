@@ -71,6 +71,16 @@ def main():
     post_z_mean = z_post.mean(axis=0)
     post_z_var = z_post.var(axis=0, ddof=0)
 
+    # Sensitivity check: shift the posterior mean by 0.5 in dust and age.
+    # This is about one posterior standard deviation along the degenerate
+    # direction, and should visibly break marginal coverage.
+    delta_mu = np.array([0.0, 0.5, 0.5])
+    z_perturbed = (theta[idx] - (post_means + delta_mu)) / post_std
+    cov68_correct = np.mean(np.abs(z_post) <= 1.0, axis=0)
+    cov95_correct = np.mean(np.abs(z_post) <= 1.959963984540054, axis=0)
+    cov68_perturbed = np.mean(np.abs(z_perturbed) <= 1.0, axis=0)
+    cov95_perturbed = np.mean(np.abs(z_perturbed) <= 1.959963984540054, axis=0)
+
     # Marginal x moments check (sanity)
     mu_x_pred, Sx_pred = posterior_predictive_moments(model)
     mu_x_emp = x.mean(axis=0)
@@ -104,6 +114,15 @@ def main():
             "posterior_z_var": post_z_var.tolist(),
             "mean_posterior_cov_diag": np.diag(mean_post_cov).tolist(),
             "empirical_error_cov_diag": np.diag(empirical_err_cov).tolist(),
+            "marginal_coverage68_per_dim": cov68_correct.tolist(),
+            "marginal_coverage95_per_dim": cov95_correct.tolist(),
+        },
+        "sensitivity_perturbed_posterior": {
+            "delta_mu": delta_mu.tolist(),
+            "marginal_coverage68_per_dim": cov68_perturbed.tolist(),
+            "marginal_coverage95_per_dim": cov95_perturbed.tolist(),
+            "marginal_coverage68_mean": float(cov68_perturbed.mean()),
+            "marginal_coverage95_mean": float(cov95_perturbed.mean()),
         },
         "marginal_x_check": {
             "pred_mean": mu_x_pred.tolist(),
@@ -135,6 +154,9 @@ def main():
     print(f"PASS var within 0.95-1.05: {var_ok}")
     print(f"PASS per-band: {per_band_ok}")
     print(f"OVERALL PASS: {summary['pass_criteria']['overall_pass']}")
+    print(f"posterior-z mean/var: {post_z_mean} / {post_z_var}")
+    print(f"perturbed posterior coverage68/95 means: "
+          f"{cov68_perturbed.mean():.3f} / {cov95_perturbed.mean():.3f}")
     print(f"Saved: {out_path}")
 
 
