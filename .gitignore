@@ -1,0 +1,29 @@
+# Environments and caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Training logs and generated model artifacts
+sbi-logs/
+*.pt
+*.pth
+*.ckpt
+
+# Large or intermediate generated data
+results/*.npy
+results/*.npz
+results/phase2_detailed.json
+results/*_quick.json
+figures/*_quick.png
+
+# Superseded early diagnostics (kept locally, not shipped in the repo)
+scripts/phase4_break_toy.py
+results/phase4_summary.json
+figures/phase4_noise_degradation.png
+figures/phase4_nonlinear_c2st.png
+
+# Notebooks with possibly messy outputs
+.ipynb_checkpoints/

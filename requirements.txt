@@ -1,0 +1,8 @@
+# Exact versions used to generate the committed summaries and figures.
+# Tested on Python 3.14 (macOS); CPU-only is sufficient.
+numpy==2.5.3
+scipy==1.18.1
+matplotlib==3.11.2
+torch==2.16.0
+sbi==0.28.0
+scikit-learn==1.10.0

@@ -1,0 +1,129 @@
+{
+  "phase": 4,
+  "audit": "density_kl_and_misspec",
+  "param_names": [
+    "log_mass",
+    "dust_Av",
+    "age"
+  ],
+  "quick": false,
+  "phase1_quadrature_validation": [
+    {
+      "grid_n": 31,
+      "kl_mean": 1.5017681924841218e-17,
+      "kl_median": 1.561017082749245e-17,
+      "kl_max": 7.2524981171929605e-16
+    },
+    {
+      "grid_n": 51,
+      "kl_mean": 6.197123185810817e-17,
+      "kl_median": 5.697609118418307e-17,
+      "kl_max": 1.1985754936325213e-15
+    }
+  ],
+  "nonlinear_density_kl": [
+    {
+      "grid_n": 31,
+      "kl_mean": 0.2400067873001203,
+      "kl_median": 0.1407068778785998,
+      "kl_max": 0.8353044798228054
+    },
+    {
+      "grid_n": 51,
+      "kl_mean": 0.2398355086491118,
+      "kl_median": 0.14070779334044478,
+      "kl_max": 0.8352911646875956
+    }
+  ],
+  "nonlinear_train": {
+    "n_train": 100000,
+    "train_time_sec": 189.20205974578857
+  },
+  "misspecification_npe_only": {
+    "n_test": 500,
+    "results": {
+      "matched_gaussian": {
+        "coverage68_per_dim": [
+          0.712,
+          0.722,
+          0.696
+        ],
+        "coverage95_per_dim": [
+          0.938,
+          0.96,
+          0.946
+        ],
+        "coverage68_mean": 0.71,
+        "coverage95_mean": 0.948,
+        "rank_mean_per_dim": [
+          0.5377560000000001,
+          0.5373519999999996,
+          0.4450240000000002
+        ],
+        "post_mean_err_l2_mean": 0.4542299649277428
+      },
+      "student_t_nu3": {
+        "coverage68_per_dim": [
+          0.784,
+          0.802,
+          0.748
+        ],
+        "coverage95_per_dim": [
+          0.974,
+          0.97,
+          0.96
+        ],
+        "coverage68_mean": 0.778,
+        "coverage95_mean": 0.968,
+        "rank_mean_per_dim": [
+          0.5409240000000007,
+          0.5365639999999998,
+          0.46040400000000004
+        ],
+        "post_mean_err_l2_mean": 0.4096849722619883
+      },
+      "underestimated_2x": {
+        "coverage68_per_dim": [
+          0.424,
+          0.442,
+          0.432
+        ],
+        "coverage95_per_dim": [
+          0.752,
+          0.758,
+          0.758
+        ],
+        "coverage68_mean": 0.43266666666666664,
+        "coverage95_mean": 0.756,
+        "rank_mean_per_dim": [
+          0.5292659999999997,
+          0.5290619999999996,
+          0.4808540000000002
+        ],
+        "post_mean_err_l2_mean": 0.7889415800589386
+      }
+    }
+  },
+  "simulator_conventions": {
+    "nonlinear_mean": "10**logM * base(age) * 10**(-0.4 * KB * A_V)",
+    "KB": [
+      4.8,
+      3.6,
+      2.8,
+      2.0,
+      1.4
+    ],
+    "x": "log10(mean_flux / 1e9)",
+    "training_noise": "Gaussian additive in x, sigma_log in dex",
+    "sigma_log": [
+      0.006948711710452029,
+      0.006080122746645524,
+      0.005211533782839022,
+      0.005211533782839022,
+      0.006080122746645524
+    ],
+    "student_t": "standardized t_nu=3 scaled to sigma_log",
+    "underestimated_2x": "true sigma_log is 2x the training sigma_log",
+    "quadrature": "discrete KL over cell probabilities on a uniform 3D grid"
+  }
+}

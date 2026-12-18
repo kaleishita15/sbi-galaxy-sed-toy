@@ -1,0 +1,76 @@
+{
+  "phase": 3,
+  "exact_coverage": {
+    "n_sbc": 5000,
+    "n_posterior_samples": 2000,
+    "coverage68_per_dim": [
+      0.674,
+      0.6672,
+      0.6686
+    ],
+    "coverage95_per_dim": [
+      0.9476,
+      0.9506,
+      0.9508
+    ],
+    "coverage68_mean": 0.6699333333333334,
+    "coverage95_mean": 0.9496666666666668,
+    "rank_mean_per_dim": [
+      0.49796319999999966,
+      0.5004541000000013,
+      0.4993666999999992
+    ]
+  },
+  "npe_coverage": {
+    "n_sbc": 1000,
+    "n_posterior_samples": 2000,
+    "coverage68_per_dim": [
+      0.67,
+      0.687,
+      0.694
+    ],
+    "coverage95_per_dim": [
+      0.951,
+      0.961,
+      0.959
+    ],
+    "coverage68_mean": 0.6836666666666668,
+    "coverage95_mean": 0.957,
+    "rank_mean_per_dim": [
+      0.49289350000000043,
+      0.5030369999999997,
+      0.4966150000000002
+    ]
+  },
+  "mutual_information": {
+    "closed_form_by_bands": [
+      2.622590134067454,
+      4.881870388616724,
+      5.767897270463886,
+      6.310625556817857,
+      6.648009099536459
+    ],
+    "closed_form_5bands": 6.648009099536459,
+    "npe_info_gauss_mean": 6.601010271069653,
+    "npe_info_gauss_median": 6.633609925143794,
+    "npe_info_gauss_rel_err": 0.007069609527171488,
+    "npe_info_knn_mean": -8.399154836698465,
+    "npe_info_knn_median": -8.42129612004648,
+    "npe_info_knn_rel_err": 2.2634090463691012,
+    "prior_entropy": 3.458307903396247,
+    "posterior_entropy_gauss_mean": -3.1427023676734063,
+    "posterior_entropy_knn_mean": 11.85746274009471
+  },
+  "npe_eval": {
+    "n_eval": 200,
+    "n_train": 100000,
+    "train_time_sec": 199.58307099342346,
+    "post_mean_err_l2_mean": 0.02915404485404687,
+    "post_width_err_l2_mean": 0.015082040493364549
+  },
+  "param_names": [
+    "log_mass",
+    "dust_Av",
+    "age"
+  ]
+}

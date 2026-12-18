@@ -1,0 +1,71 @@
+{
+  "phase": 4,
+  "audit": "reference_sampler",
+  "quick": false,
+  "linear_grid_validation": {
+    "n_test": 50,
+    "n_samples_per_test": 1500,
+    "lattice_c2st_mean": 0.9809333333333332,
+    "lattice_c2st_median": 0.9822222222222222,
+    "jitter_c2st_mean": 0.8914222222222221,
+    "jitter_c2st_median": 0.8899999999999999,
+    "lattice_frac_lt_0.55": 0.0,
+    "jitter_frac_lt_0.55": 0.0,
+    "grid_prob_sum_example": 1.0,
+    "n_coverage": 500,
+    "coverage68_per_dim": [
+      0.728,
+      0.644,
+      0.674
+    ],
+    "coverage95_per_dim": [
+      0.962,
+      0.938,
+      0.952
+    ]
+  },
+  "nonlinear_npe_only_sbc": {
+    "n_train": 100000,
+    "n_sbc": 1000,
+    "n_posterior_samples": 1000,
+    "train_time_sec": 237.8186218738556,
+    "coverage68_per_dim": [
+      0.687,
+      0.688,
+      0.683
+    ],
+    "coverage95_per_dim": [
+      0.946,
+      0.951,
+      0.948
+    ],
+    "coverage68_mean": 0.6859999999999999,
+    "coverage95_mean": 0.9483333333333333,
+    "rank_mean_per_dim": [
+      0.4678440000000001,
+      0.4800700000000003,
+      0.5363
+    ]
+  },
+  "simulator_conventions": {
+    "nonlinear_mean": "10**logM * base(age) * 10**(-0.4 * KB * A_V)",
+    "KB": [
+      4.8,
+      3.6,
+      2.8,
+      2.0,
+      1.4
+    ],
+    "x": "log10(mean_flux / 1e9)",
+    "training_noise": "Gaussian additive in x, sigma_log in dex",
+    "sigma_log": [
+      0.006948711710452029,
+      0.006080122746645524,
+      0.005211533782839022,
+      0.005211533782839022,
+      0.006080122746645524
+    ],
+    "flux_scale": 1000000000.0,
+    "grid_log_likelihood": "Gaussian in x with the same sigma_log"
+  }
+}
