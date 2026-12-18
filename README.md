@@ -139,4 +139,4 @@ sbi_sed_toy/
 
 ## Author and license
 
-Ishita Kale · [email or LinkedIn] · MIT License (see `LICENSE`).
+Ishita Kale · MIT License (see `LICENSE`).
