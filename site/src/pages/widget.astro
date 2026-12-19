@@ -1,0 +1,183 @@
+---
+import Layout from "../components/Layout.astro";
+import vectors from "../data/generated/exact-vectors.json";
+---
+
+<Layout title="Exact posterior widget">
+  <h1>Exact posterior widget</h1>
+  <p>
+    No machine learning: this page computes the linear-Gaussian exact posterior in the browser from constants exported by
+    <code>posteriorcheck</code>. Observation: <code>x = A mu_prior + b + noise_std</code> for the selected bands and noise scale.
+  </p>
+
+  <div class="controls">
+    <div class="control">
+      <label for="noise">Noise scale <output id="noise-out" for="noise"></output></label>
+      <input id="noise" type="range" step="0.1" />
+    </div>
+    <div class="control">
+      <label for="bands">Number of bands (first k) <output id="bands-out" for="bands"></output></label>
+      <input id="bands" type="range" step="1" />
+    </div>
+  </div>
+
+  <div class="widget-grid">
+    <div class="chart-box">
+      <svg id="ellipse" viewBox="0 0 620 620" role="img" aria-labelledby="ellipse-title">
+        <title id="ellipse-title">Two-sigma exact posterior ellipse for dust versus age</title>
+        <g id="axes"></g>
+        <ellipse id="prior-ellipse" fill="none" stroke-dasharray="6 5" stroke-width="2" opacity="0.7"></ellipse>
+        <ellipse id="post-ellipse" fill-opacity="0.14" stroke-width="3"></ellipse>
+        <line id="prior-cross" stroke-dasharray="4 4"></line>
+        <line id="post-cross"></line>
+        <circle id="prior-dot" r="5"></circle>
+        <circle id="post-dot" r="6"></circle>
+      </svg>
+    </div>
+    <div class="readout">
+      <p>Closed-form information: <strong id="mi"></strong> nats</p>
+      <div class="table-wrap">
+        <table>
+          <caption>Exact posterior quantities (all parameters)</caption>
+          <thead><tr><th scope="col">Parameter</th><th scope="col">Prior mean</th><th scope="col">Posterior mean</th></tr></thead>
+          <tbody id="means"></tbody>
+        </table>
+      </div>
+      <p id="cov-readout"></p>
+    </div>
+  </div>
+
+  <script>
+    import vectors from "../data/generated/exact-vectors.json";
+    import { constants, exactPosterior, observation, mutualInformation, dustAgeEllipse } from "../lib/exact";
+
+    const noiseInput = document.getElementById("noise") as HTMLInputElement;
+    const bandsInput = document.getElementById("bands") as HTMLInputElement;
+    const noiseOut = document.getElementById("noise-out") as HTMLOutputElement;
+    const bandsOut = document.getElementById("bands-out") as HTMLOutputElement;
+    const miOut = document.getElementById("mi") as HTMLElement;
+    const means = document.getElementById("means") as HTMLTableSectionElement;
+    const covOut = document.getElementById("cov-readout") as HTMLElement;
+
+    const scales = [...new Set(vectors.vectors.map((v) => v.noise_scale))].sort((a, b) => a - b);
+    const ks = [...new Set(vectors.vectors.map((v) => v.k))].sort((a, b) => a - b);
+    noiseInput.min = String(scales[0]);
+    noiseInput.max = String(scales[scales.length - 1]);
+    noiseInput.value = String(scales[Math.floor(scales.length / 2)]);
+    bandsInput.min = String(ks[0]);
+    bandsInput.max = String(ks[ks.length - 1]);
+    bandsInput.value = String(ks[ks.length - 1]);
+
+    const svg = document.getElementById("ellipse") as SVGSVGElement;
+    const axes = document.getElementById("axes") as SVGGElement;
+    const priorEllipse = document.getElementById("prior-ellipse") as SVGEllipseElement;
+    const postEllipse = document.getElementById("post-ellipse") as SVGEllipseElement;
+    const priorCross = document.getElementById("prior-cross") as SVGLineElement;
+    const postCross = document.getElementById("post-cross") as SVGLineElement;
+    const priorDot = document.getElementById("prior-dot") as SVGCircleElement;
+    const postDot = document.getElementById("post-dot") as SVGCircleElement;
+
+    const sel = (id: string) => document.getElementById(id) as SVGElement;
+    const styleRoot = getComputedStyle(document.documentElement);
+    const css = (name: string) => styleRoot.getPropertyValue(name).trim();
+    const scene = () => {
+      const dustMin = Math.min(...vectors.vectors.map((v) => {
+        const e = dustAgeEllipse(v.S_post as number[][]);
+        return v.m_post[1] - e.rx;
+      }), constants.mu_prior[1] - 2 * Math.sqrt(constants.sigma_prior[1]));
+      const dustMax = Math.max(...vectors.vectors.map((v) => {
+        const e = dustAgeEllipse(v.S_post as number[][]);
+        return v.m_post[1] + e.rx;
+      }), constants.mu_prior[1] + 2 * Math.sqrt(constants.sigma_prior[1]));
+      const ageMin = Math.min(...vectors.vectors.map((v) => {
+        const e = dustAgeEllipse(v.S_post as number[][]);
+        return v.m_post[2] - e.ry;
+      }), constants.mu_prior[2] - 2 * Math.sqrt(constants.sigma_prior[2]));
+      const ageMax = Math.max(...vectors.vectors.map((v) => {
+        const e = dustAgeEllipse(v.S_post as number[][]);
+        return v.m_post[2] + e.ry;
+      }), constants.mu_prior[2] + 2 * Math.sqrt(constants.sigma_prior[2]));
+      const padX = (dustMax - dustMin) * 0.08;
+      const padY = (ageMax - ageMin) * 0.08;
+      return { d0: dustMin - padX, d1: dustMax + padX, a0: ageMin - padY, a1: ageMax + padY };
+    };
+    const dom = scene();
+    const px = (dust: number) => ((dust - dom.d0) / (dom.d1 - dom.d0)) * 620;
+    const py = (age: number) => 620 - ((age - dom.a0) / (dom.a1 - dom.a0)) * 620;
+    const scaleEllipse = (e: { rx: number; ry: number }) => ({
+      rx: (e.rx / (dom.d1 - dom.d0)) * 620,
+      ry: (e.ry / (dom.a1 - dom.a0)) * 620,
+    });
+
+    axes.innerHTML = `
+      <line x1="0" y1="620" x2="620" y2="620" stroke="${css("--line")}"></line>
+      <line x1="0" y1="0" x2="0" y2="620" stroke="${css("--line")}"></line>
+      <text x="310" y="612" text-anchor="middle" fill="${css("--muted")}">dust A_V</text>
+      <text x="12" y="310" transform="rotate(-90 12 310)" text-anchor="middle" fill="${css("--muted")}">age</text>
+      <text x="8" y="634" fill="${css("--muted")}">${dom.d0.toFixed(2)}</text>
+      <text x="612" y="634" text-anchor="end" fill="${css("--muted")}">${dom.d1.toFixed(2)}</text>
+      <text x="8" y="16" fill="${css("--muted")}">${dom.a1.toFixed(2)}</text>
+      <text x="8" y="604" fill="${css("--muted")}">${dom.a0.toFixed(2)}</text>`;
+
+    const priorE = dustAgeEllipse([
+      [constants.sigma_prior[0], 0, 0],
+      [0, constants.sigma_prior[1], 0],
+      [0, 0, constants.sigma_prior[2]],
+    ]);
+    const priorS = scaleEllipse(priorE);
+    priorEllipse.setAttribute("cx", String(px(constants.mu_prior[1])));
+    priorEllipse.setAttribute("cy", String(py(constants.mu_prior[2])));
+    priorEllipse.setAttribute("rx", String(priorS.rx));
+    priorEllipse.setAttribute("ry", String(priorS.ry));
+    priorEllipse.setAttribute("transform", `rotate(${-priorE.angleDeg} ${px(constants.mu_prior[1])} ${py(constants.mu_prior[2])})`);
+    priorEllipse.setAttribute("stroke", css("--muted"));
+    priorDot.setAttribute("cx", String(px(constants.mu_prior[1])));
+    priorDot.setAttribute("cy", String(py(constants.mu_prior[2])));
+    priorDot.setAttribute("fill", css("--muted"));
+    priorCross.setAttribute("x1", String(px(constants.mu_prior[1])));
+    priorCross.setAttribute("x2", String(px(constants.mu_prior[1])));
+    priorCross.setAttribute("y1", "0");
+    priorCross.setAttribute("y2", "620");
+    priorCross.setAttribute("stroke", css("--muted"));
+
+    function update() {
+      const k = Number(bandsInput.value);
+      const scale = Number(noiseInput.value);
+      noiseOut.value = scale.toFixed(1);
+      bandsOut.value = `${k} (${constants.band_names.slice(0, k).join(", ")})`;
+      const { m_post, S_post } = exactPosterior(k, scale, observation(k, scale));
+      const e = dustAgeEllipse(S_post);
+      const s = scaleEllipse(e);
+      const cx = px(m_post[1]);
+      const cy = py(m_post[2]);
+      postEllipse.setAttribute("cx", String(cx));
+      postEllipse.setAttribute("cy", String(cy));
+      postEllipse.setAttribute("rx", String(s.rx));
+      postEllipse.setAttribute("ry", String(s.ry));
+      postEllipse.setAttribute("transform", `rotate(${-e.angleDeg} ${cx} ${cy})`);
+      postEllipse.setAttribute("stroke", css("--accent"));
+      postEllipse.setAttribute("fill", css("--accent-soft"));
+      postDot.setAttribute("cx", String(cx));
+      postDot.setAttribute("cy", String(cy));
+      postDot.setAttribute("fill", css("--accent"));
+      postCross.setAttribute("x1", String(cx));
+      postCross.setAttribute("x2", String(cx));
+      postCross.setAttribute("y1", "0");
+      postCross.setAttribute("y2", "620");
+      postCross.setAttribute("stroke", css("--accent"));
+      miOut.textContent = mutualInformation(k, scale).toFixed(6);
+      means.innerHTML = constants.param_names
+        .map((name, i) => `<tr><th scope="row">${name}</th><td>${constants.mu_prior[i].toFixed(3)}</td><td>${m_post[i].toFixed(6)}</td></tr>`)
+        .join("");
+      covOut.textContent = `Posterior covariance diagonal: ${S_post.map((row, i) => row[i].toExponential(3)).join(", ")}`;
+      svg.setAttribute("aria-label", `Two-sigma exact posterior ellipse for dust ${m_post[1].toFixed(3)} and age ${m_post[2].toFixed(3)} using ${k} bands at noise scale ${scale.toFixed(1)}`);
+    }
+
+    noiseInput.addEventListener("input", update);
+    bandsInput.addEventListener("input", update);
+    document.addEventListener("astro:after-swap", () => {
+      // no-op: widget state is local to this page
+    });
+    update();
+  </script>
+</Layout>

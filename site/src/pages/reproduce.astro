@@ -1,0 +1,60 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+const r = data.reproduce;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function fmtVal(v: unknown): string {
+  if (v === null || v === undefined) return "—";
+  if (typeof v === "number") return Number.isInteger(v) ? String(v) : v.toPrecision(6);
+  if (Array.isArray(v)) return `[${v.map(fmtVal).join(", ")}]`;
+  return String(v);
+}
+function fmtWall(v: unknown): string {
+  return typeof v === "number" ? `${v.toFixed(1)} s` : "—";
+}
+---
+
+<Layout title="Reproducibility">
+  <h1>Reproducibility: expected versus reproduced</h1>
+  <p>Source: <code>{r.source}</code>. Tolerances are read from the JSON file; they are not widened here.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Expected and reproduced values from {r.source}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Check</th><th scope="col">Tier</th><th scope="col">Expected</th>
+          <th scope="col">Reproduced</th><th scope="col">Tolerance</th><th scope="col">Wall time</th>
+        </tr>
+      </thead>
+      <tbody>
+        {r.checks.map((c) => (
+          <tr>
+            <th scope="row">{c.name}</th>
+            <td>{c.tier}</td>
+            <td>{fmtVal(c.expected)}</td>
+            <td>{fmtVal(c.reproduced)}</td>
+            <td>{fmtVal(c.tolerance)}</td>
+            <td>{fmtWall(c.wall_sec)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Wall-time notes</h2>
+  <div class="table-wrap">
+    <table>
+      <tbody>
+        {Object.entries(r.wall_notes).map(([k, v]) => (
+          <tr><th scope="row">{k.replaceAll("_", " ")}</th><td>{fmtWall(v)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Reproduce the original study</h2>
+  <pre>{r.instructions.join("\n")}</pre>
+  <p>Library tests and site data export: see <a href={data.meta.repo_url}>{data.meta.repo_url}</a>. License: <a href={base + "/LICENSE"}>MIT</a>.</p>
+</Layout>

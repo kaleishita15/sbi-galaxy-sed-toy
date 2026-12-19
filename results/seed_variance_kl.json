@@ -1,0 +1,109 @@
+{
+  "experiment": "nonlinear_kl_seed_study",
+  "seed": 101,
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "data_seed": 101,
+  "config": {
+    "n_sim": 100000,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110
+    ],
+    "data_seed": 101,
+    "n_kl": 20,
+    "n_post_kl": 2000,
+    "grid_n": 31
+  },
+  "per_seed": [
+    {
+      "seed": 101,
+      "kl_mean_nats": 0.3419,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 102,
+      "kl_mean_nats": 0.3199,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 103,
+      "kl_mean_nats": 0.2613,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 104,
+      "kl_mean_nats": 0.2256,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 105,
+      "kl_mean_nats": 0.2266,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 106,
+      "kl_mean_nats": 0.2763,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 107,
+      "kl_mean_nats": 0.2197,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 108,
+      "kl_mean_nats": 0.2294,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 109,
+      "kl_mean_nats": 0.2654,
+      "log_precision": "4 dp"
+    },
+    {
+      "seed": 110,
+      "kl_mean_nats": 0.225,
+      "log_precision": "4 dp"
+    }
+  ],
+  "summary": {
+    "mean_kl_nats": 0.2591072165943237,
+    "std_kl_nats": 0.040831985424014665,
+    "min_kl_nats": 0.2196642354236776,
+    "max_kl_nats": 0.34192902193638564
+  },
+  "notes": [
+    "Values reused from the completed opt-in run; per-seed values were",
+    "printed rounded to 4 dp, summary at full precision. No retraining.",
+    "Report only: no KL value asserted, no tolerance applied."
+  ],
+  "versions": {
+    "python": "3.14.6",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0",
+    "sbi": "0.28.0",
+    "threadpoolctl": "3.8.0",
+    "blas": "accelerate:unknown"
+  },
+  "timestamp_utc": "2026-12-18T16:07:42.293379+00:00"
+}

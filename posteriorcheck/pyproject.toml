@@ -1,0 +1,39 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "posteriorcheck"
+version = "0.1.0"
+description = "Reusable diagnostics for neural posterior estimators on toy simulators"
+readme = "README.md"
+requires-python = ">=3.11"
+# sbi is pinned exactly (its training API is used directly). The floors are the
+# oldest releases that support Python 3.11; the exact versions used to generate
+# the study results are pinned in the repo's requirements.txt (Python 3.14).
+dependencies = [
+  "sbi==0.28.0",
+  "torch>=2.16.0",
+  "numpy>=2.3",
+  "scipy>=1.16",
+  "scikit-learn>=1.7",
+  "pydantic>=2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "threadpoolctl>=3"]
+plotting = ["matplotlib>=3.7"]
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: slow regression tests that train NPE models (opt-in)",
+  "full: very slow full-budget regression tests (opt-in)",
+]
+addopts = "-m 'not slow and not full'"

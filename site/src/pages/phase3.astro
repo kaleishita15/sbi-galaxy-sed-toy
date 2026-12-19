@@ -1,0 +1,39 @@
+---
+import Layout from "../components/Layout.astro";
+import Figure from "../components/Figure.astro";
+import data from "../data/generated/site-data.json";
+const p = data.phase3;
+const fmt = (v: number, d = 3) => v.toFixed(d);
+---
+
+<Layout title="Phase 3 — calibration and information">
+  <h1>Phase 3: calibration and information</h1>
+  <p>Source: <code>results/phase3_summary.json</code>.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Marginal coverage at nominal levels</caption>
+      <thead><tr><th scope="col">Posterior</th><th scope="col">68%</th><th scope="col">95%</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Exact</th><td>{fmt(p.exact68)}</td><td>{fmt(p.exact95)}</td></tr>
+        <tr><th scope="row">NPE</th><td>{fmt(p.npe68)}</td><td>{fmt(p.npe95)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Information by band count</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Closed-form mutual information, nats</caption>
+      <thead><tr><th scope="col">Bands</th><th scope="col">Nats</th></tr></thead>
+      <tbody>
+        {p.mi_by_bands.map((r) => <tr><th scope="row">{r.k}</th><td>{fmt(r.nats, 6)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+  <p>Gaussian-entropy NPE estimate: {fmt(p.gauss_mean, 6)} nats; relative error {fmt(p.gauss_rel_err * 100, 1)}%. The kNN diagnostic returned {fmt(p.knn_mean, 6)} nats and is not used as the reported estimate.</p>
+
+  <div class="figure-grid">
+    {p.figures.map((f) => <Figure src={f.src} alt={f.alt} width={f.width} height={f.height} caption="Phase 3 diagnostic figure" />)}
+  </div>
+</Layout>

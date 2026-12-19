@@ -1,0 +1,67 @@
+{
+  "param_names": [
+    "log_mass",
+    "dust_Av",
+    "age"
+  ],
+  "band_names": [
+    "u",
+    "g",
+    "r",
+    "i",
+    "z"
+  ],
+  "A": [
+    [
+      1.0,
+      -0.3,
+      -0.29
+    ],
+    [
+      1.0,
+      -0.6,
+      -0.61
+    ],
+    [
+      1.0,
+      -0.9,
+      -0.88
+    ],
+    [
+      1.0,
+      -1.2,
+      -1.22
+    ],
+    [
+      1.0,
+      -1.5,
+      -1.48
+    ]
+  ],
+  "b": [
+    0.5,
+    0.2,
+    0.0,
+    -0.1,
+    -0.2
+  ],
+  "mu_prior": [
+    10.0,
+    1.0,
+    5.0
+  ],
+  "sigma_prior": [
+    0.25,
+    0.36,
+    2.25
+  ],
+  "noise_std": [
+    0.05,
+    0.04,
+    0.04,
+    0.05,
+    0.06
+  ],
+  "observation_rule": "x = A mu_prior + b + noise_std (one-sigma offset, derived from constants)",
+  "source": "posteriorcheck/src/posteriorcheck/simulators/linear_gaussian.py"
+}

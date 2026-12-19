@@ -1,0 +1,21 @@
+{
+  "name": "sbi-galaxy-sed-toy-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare:data": "python3 scripts/prepare_data.py && python3 scripts/export_library.py",
+    "dev": "npm run prepare:data && astro dev",
+    "build": "npm run prepare:data && astro build",
+    "preview": "astro preview",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "astro": "^5.0.0",
+    "uplot": "^1.6.31"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}

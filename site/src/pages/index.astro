@@ -1,0 +1,43 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const c2st = [...data.home.c2st.rows].reverse();
+const biggest = c2st[0];
+const cov = data.home.coverage;
+const mi = data.home.mi;
+const mis = data.home.misspec;
+const fmt = (v: number) => v.toFixed(3);
+---
+
+<Layout title="Home">
+  <h1>{data.home.question}</h1>
+  <p class="banner">{data.home.banner}</p>
+
+  <ul class="cards">
+    <li class="card">
+      <h3>C2ST</h3>
+      <p class="metric">{fmt(biggest.c2st_mean)}</p>
+      <p>NPE versus exact posterior at the largest simulated training budget. Smaller values are closer to the exact posterior. All budgets: {c2st.map((r) => `${fmt(r.c2st_mean)} at ${r.n_sim}`).join(", ")}.</p>
+    </li>
+    <li class="card">
+      <h3>Coverage</h3>
+      <p class="metric">{fmt(cov.coverage68)} / {fmt(cov.coverage95)}</p>
+      <p>NPE marginal coverage at the nominal 68% / 95% levels in the calibration experiment.</p>
+    </li>
+    <li class="card">
+      <h3>Mutual information</h3>
+      <p class="metric">{(mi.gauss_rel_err * 100).toFixed(1)}%</p>
+      <p>Gaussian-entropy NPE estimate relative error against the closed form; closed form at all bands: {mi.closed_form_5bands.toFixed(3)} nats.</p>
+    </li>
+    <li class="card">
+      <h3>Noise misspecification</h3>
+      <p class="metric">{fmt(mis.under68)}</p>
+      <p>68% coverage when noise is underestimated, versus {fmt(mis.matched68)} with matched Gaussian noise.</p>
+    </li>
+  </ul>
+
+  <h2>Where to go next</h2>
+  <p>The phase pages show the study in order. <a href={base + "/audit/"}>The audit</a> documents a reference-sampler artifact. <a href={base + "/unresolved/"}>What is unresolved</a> shows the nonlinear density comparison across training budgets. The <a href={base + "/widget/"}>widget</a> computes the exact linear-Gaussian posterior in the browser.</p>
+</Layout>

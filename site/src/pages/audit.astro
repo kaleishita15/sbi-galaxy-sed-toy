@@ -1,0 +1,40 @@
+---
+import Layout from "../components/Layout.astro";
+import Figure from "../components/Figure.astro";
+import data from "../data/generated/site-data.json";
+const a = data.audit;
+const fmt = (v: number, d = 3) => v.toFixed(d);
+---
+
+<Layout title="The audit">
+  <h1>The audit: a reference-sampler artifact</h1>
+  <p>Sources: <code>results/phase4_reference_audit.json</code>, <code>results/phase4_refined_summary.json</code>.</p>
+
+  <p>The first nonlinear grid comparison gave C2ST near one and coverage near 100%. That was a reference-sampler artifact, not a model failure. On the Phase 1 model, where the exact posterior is known, grid cell probabilities summed to one and coverage was close to nominal, yet samples were trivially separable.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>C2ST against grid-derived samples on the known Phase 1 posterior</caption>
+      <thead><tr><th scope="col">Grid sampling</th><th scope="col">C2ST mean</th><th scope="col">Fraction &lt; 0.55</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Lattice cell centres</th><td>{fmt(a.lattice_c2st_mean, 6)}</td><td>{fmt(a.lattice_frac_lt, 6)}</td></tr>
+        <tr><th scope="row">Jittered cell samples</th><td>{fmt(a.jitter_c2st_mean, 6)}</td><td>{fmt(a.jitter_frac_lt, 6)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Using C2ST against grid samples was therefore stopped. The replacement was density-based discrete KL over grid cell probabilities. On Phase 1 it is effectively zero:</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Grid side</th><th scope="col">KL(grid || exact), nats</th></tr></thead>
+      <tbody>
+        {a.linear_kl.map((r) => <tr><th scope="row">{r.grid_n}<sup>3</sup></th><td>{r.kl_mean.toExponential(3)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-grid">
+    {a.figures.map((f) => <Figure src={f.src} alt={f.alt} width={f.width} height={f.height} caption="Audit figure" />)}
+  </div>
+</Layout>

@@ -1,0 +1,46 @@
+---
+import Layout from "../components/Layout.astro";
+import Figure from "../components/Figure.astro";
+import data from "../data/generated/site-data.json";
+const p = data.phase4;
+const fmt = (v: number, d = 3) => v.toFixed(d);
+const labels = {
+  matched_gaussian: "Matched Gaussian",
+  student_t_nu3: "Student-t, nu = 3",
+  underestimated_2x: "Gaussian noise 2x too large",
+};
+---
+
+<Layout title="Phase 4 — nonlinear model and misspecification">
+  <h1>Phase 4: nonlinear model and misspecification</h1>
+  <p>Sources: <code>results/phase4_reference_audit.json</code> and <code>results/phase4_refined_summary.json</code>.</p>
+
+  <h2>NPE-only SBC against true parameters</h2>
+  <p>Training simulations: {p.sbc.n_train}. Coverage: {fmt(p.sbc.coverage68)} / {fmt(p.sbc.coverage95)} at the nominal 68% / 95% levels.</p>
+
+  <h2>Test-noise misspecification</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Test noise</th><th scope="col">68% coverage</th><th scope="col">95% coverage</th></tr></thead>
+      <tbody>
+        {Object.entries(p.misspec).map(([key, v]) => (
+          <tr><th scope="row">{labels[key as keyof typeof labels] ?? key}</th><td>{fmt(v.coverage68)}</td><td>{fmt(v.coverage95)}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Density KL by grid resolution</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Grid side</th><th scope="col">KL(grid || NPE), nats</th></tr></thead>
+      <tbody>
+        {p.density_kl.map((r) => <tr><th scope="row">{r.grid_n}<sup>3</sup></th><td>{fmt(r.kl_mean, 6)}</td></tr>)}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-grid">
+    {p.figures.map((f) => <Figure src={f.src} alt={f.alt} width={f.width} height={f.height} caption="Phase 4 diagnostic figure" />)}
+  </div>
+</Layout>

@@ -1,0 +1,92 @@
+---
+interface Point {
+  n_sim: number;
+  label: string;
+  seeds: number[];
+  per_seed: { seed: number; kl_mean_nats: number }[];
+  mean_kl: number;
+}
+interface Props {
+  points: Point[];
+}
+const { points } = Astro.props;
+const payload = points.map((p) => ({
+  n_sim: p.n_sim,
+  label: p.label,
+  seeds: p.seeds,
+  kl: p.per_seed.map((r) => ({ seed: r.seed, kl: r.kl_mean_nats })),
+  mean: p.mean_kl,
+}));
+const serialized = JSON.stringify(payload);
+---
+
+<div class="chart-box">
+  <div
+    id="kl-chart"
+    role="img"
+    aria-label="Scatter plot of KL grid versus NPE by training budget, with per-seed points and the mean at each budget"
+  ></div>
+</div>
+
+<script type="application/json" id="kl-data" is:inline set:html={serialized}></script>
+
+<script>
+  import uPlot from "uplot";
+  import "uplot/dist/uPlot.min.css";
+
+  const host = document.getElementById("kl-chart") as HTMLDivElement;
+  const raw = document.getElementById("kl-data")?.textContent ?? "[]";
+  const points = JSON.parse(raw) as {
+    n_sim: number;
+    label: string;
+    kl: { seed: number; kl: number }[];
+    mean: number;
+  }[];
+
+  const xs: number[] = [];
+  const seedYs: number[] = [];
+  const meanYs: number[] = [];
+  points.forEach((p, i) => {
+    p.kl.forEach((v) => {
+      xs.push(i);
+      seedYs.push(v.kl);
+    });
+    meanYs.push(p.mean);
+  });
+
+  const options: any = {
+    width: Math.max(host.clientWidth, 320),
+    height: 380,
+    padding: [14, 16, 0, 0],
+    scales: { x: { range: [-0.35, Math.max(points.length - 0.65, 0.65)] } },
+    axes: [
+      {
+        label: "Training simulations",
+        values: (_u: unknown, vals: number[]) => vals.map((v) => points[Math.round(v)]?.label ?? ""),
+      },
+      { label: "KL(grid || NPE), nats" },
+    ],
+    series: [
+      {},
+      {
+        label: "per seed",
+        paths: () => null,
+        points: { show: true, r: 6, fill: "rgba(12, 116, 173, 0.65)", stroke: "#075985" },
+      },
+      {
+        label: "mean",
+        paths: uPlot.paths.linear(),
+        points: { show: true, r: 5, fill: "#b91c1c", stroke: "#7f1d1d" },
+        stroke: "#b91c1c",
+        width: 2,
+      },
+    ],
+    cursor: { drag: { x: false, y: false } },
+    legend: { show: true },
+  };
+
+  const chart = new uPlot(options, [xs, seedYs, meanYs], host);
+  new ResizeObserver(() => {
+    chart.setSize({ width: Math.max(host.clientWidth, 320), height: 380 });
+  }).observe(host);
+</script>

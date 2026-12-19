@@ -1,0 +1,44 @@
+---
+import Layout from "../components/Layout.astro";
+import Figure from "../components/Figure.astro";
+import data from "../data/generated/site-data.json";
+import model from "../data/generated/model-constants.json";
+const p = data.phase1;
+const fmt = (v: number, d = 6) => v.toFixed(d);
+const vec = (xs: number[]) => `[${xs.map((v) => fmt(v, 6)).join(", ")}]`;
+---
+
+<Layout title="Phase 1 — exact posterior validation">
+  <h1>Phase 1: exact posterior validation</h1>
+  <p>Source: <code>results/phase1_validation.json</code>.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>Linear-Gaussian exact-posterior checks</caption>
+      <tbody>
+        <tr><th scope="row">Whitened residual mean, all bands</th><td>{fmt(p.whitened_mean)}</td></tr>
+        <tr><th scope="row">Whitened residual variance, all bands</th><td>{fmt(p.whitened_var)}</td></tr>
+        <tr><th scope="row">Posterior-space z mean</th><td>{vec(p.z_mean)}</td></tr>
+        <tr><th scope="row">Posterior-space z variance</th><td>{vec(p.z_var)}</td></tr>
+        <tr><th scope="row">Marginal coverage, exact posterior (68 / 95)</th><td>{fmt(p.coverage68, 3)} / {fmt(p.coverage95, 3)}</td></tr>
+        <tr><th scope="row">Marginal coverage, perturbed posterior (68 / 95)</th><td>{fmt(p.perturbed68, 3)} / {fmt(p.perturbed95, 3)}</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Per-band whitening</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th scope="col">Band</th><th scope="col">Mean</th><th scope="col">Variance</th></tr></thead>
+      <tbody>
+        {p.per_band_mean.map((m, i) => (
+          <tr><th scope="row">{model.band_names[i]}</th><td>{fmt(m)}</td><td>{fmt(p.per_band_var[i])}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-grid">
+    {p.figures.map((f) => <Figure src={f.src} alt={f.alt} width={f.width} height={f.height} caption="Phase 1 posterior example" />)}
+  </div>
+</Layout>

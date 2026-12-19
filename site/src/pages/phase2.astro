@@ -1,0 +1,37 @@
+---
+import Layout from "../components/Layout.astro";
+import Figure from "../components/Figure.astro";
+import data from "../data/generated/site-data.json";
+const p = data.phase2;
+const fmt = (v: number, d = 3) => v.toFixed(d);
+---
+
+<Layout title="Phase 2 — NPE versus the exact posterior">
+  <h1>Phase 2: NPE versus the exact posterior</h1>
+  <p>Source: <code>results/phase2_summary.json</code>. The KL column is a Gaussian approximation, not a Monte-Carlo estimate.</p>
+
+  <div class="table-wrap">
+    <table>
+      <caption>NPE metrics by number of training simulations</caption>
+      <thead>
+        <tr>
+          <th scope="col">Simulations</th><th scope="col">C2ST mean</th><th scope="col">C2ST median</th>
+          <th scope="col">Fraction C2ST &lt; 0.55</th><th scope="col">Mean L2 error</th><th scope="col">KL (Gaussian approx.)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {p.rows.map((r) => (
+          <tr>
+            <th scope="row">{r.n_sim}</th>
+            <td>{fmt(r.c2st_mean)}</td><td>{fmt(r.c2st_median)}</td>
+            <td>{fmt(r.frac_lt_055, 3)}</td><td>{fmt(r.mean_err_l2)}</td><td>{fmt(r.kl_gauss)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure-grid">
+    {p.figures.map((f) => <Figure src={f.src} alt={f.alt} width={f.width} height={f.height} caption="Phase 2 diagnostic figure" />)}
+  </div>
+</Layout>

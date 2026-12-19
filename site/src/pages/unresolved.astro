@@ -1,0 +1,75 @@
+---
+import Layout from "../components/Layout.astro";
+import KlVsNsimChart from "../components/KlVsNsimChart.astro";
+import data from "../data/generated/site-data.json";
+const u = data.unresolved;
+const cfg = u.config;
+const fmt = (v: number, d = 4) => v.toFixed(d);
+const label = (n: number) => `1e${Math.round(Math.log10(n))}`;
+const points = u.points.map((p) => ({
+  n_sim: p.n_sim,
+  label: label(p.n_sim),
+  seeds: p.seeds,
+  per_seed: p.per_seed,
+  mean_kl: p.mean_kl,
+  coverage68: p.coverage68,
+  coverage95: p.coverage95,
+}));
+const largest = points[points.length - 1];
+const widest = points[0];
+---
+
+<Layout title="What is unresolved">
+  <h1>What is unresolved</h1>
+  <p>Source: <code>{u.source}</code>. Settings held fixed across budgets: grid side {cfg.grid_n}, {cfg.n_kl} test observations, {cfg.n_post_kl} posterior samples, data seed {cfg.data_seed}.</p>
+
+  <h2>KL(grid || NPE) versus training budget</h2>
+  <KlVsNsimChart points={points} />
+  <p>
+    KL decreases with training budget in these runs: mean
+    {points.map((p, i) => (
+      <>{i > 0 ? ", " : " "}{fmt(p.mean_kl)} nats at {p.label}</>
+    ))}.
+    The largest budget has only {largest.seeds.length} seeds. Whether KL reaches zero is untested.
+    The grid reference has only been validated on the linear model.
+  </p>
+
+  <h2>Simulation-based calibration coverage at each budget</h2>
+  <div class="table-wrap">
+    <table>
+      <caption>Coverage from the same file; reference values come from its configuration</caption>
+      <thead>
+        <tr>
+          <th scope="col">Simulations</th><th scope="col">Seeds</th>
+          <th scope="col">KL mean ± std (nats)</th>
+          <th scope="col">68% coverage (mean; per seed)</th>
+          <th scope="col">95% coverage (mean; per seed)</th>
+        </tr>
+      </thead>
+      <tbody>
+        {u.points.map((p, i) => (
+          <tr>
+            <th scope="row">{points[i].label}</th>
+            <td>{p.seeds.join(", ")}</td>
+            <td>{fmt(p.mean_kl)} ± {fmt(p.std_kl)}</td>
+            <td>{fmt(p.coverage68)} ({p.per_seed.map((s) => fmt(s.coverage68)).join(", ")})</td>
+            <td>{fmt(p.coverage95)} ({p.per_seed.map((s) => fmt(s.coverage95)).join(", ")})</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>
+    Reference coverage from the configuration: {fmt(cfg.reference68, 3)} / {fmt(cfg.reference95, 3)} at nominal
+    {cfg.nominal_levels.map((v) => fmt(v, 2)).join(" / ")}. Marginal coverage stayed near nominal at all budgets,
+    including where KL was largest ({fmt(widest.coverage68, 3)} / {fmt(widest.coverage95, 3)} at {widest.label}).
+    This is an observation about this toy setup, not a general claim.
+  </p>
+
+  <h2>Candidate causes listed in the repository</h2>
+  <ul>
+    {u.candidate_causes.map((cause) => <li>{cause}</li>)}
+  </ul>
+  <p>{u.next_check}</p>
+  <p>Seed-variance study: <code>{u.seed_study_file}</code>, seeds {u.seed_study_seeds.join(", ")}. The chart above replaces the earlier seed-variance-only framing with the training-budget comparison from <code>{u.source}</code>.</p>
+</Layout>

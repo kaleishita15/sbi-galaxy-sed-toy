@@ -1,0 +1,394 @@
+{
+  "experiment": "full_regression",
+  "seed": 123,
+  "config": {
+    "source_results": "results/phase2_summary.json",
+    "tiers": [
+      "fast",
+      "slow",
+      "full"
+    ]
+  },
+  "checks": [
+    {
+      "name": "Linear A,b,priors,noise vs src/model.py",
+      "tier": "fast",
+      "expected": "src/model.py",
+      "reproduced": "bitwise identical",
+      "tolerance": 0,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "source": "src/model.py"
+      }
+    },
+    {
+      "name": "Linear simulated data (seed 123)",
+      "tier": "fast",
+      "expected": "src/model.py",
+      "reproduced": "bitwise identical",
+      "tolerance": 0,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "seed": 123
+      }
+    },
+    {
+      "name": "Nonlinear constants/mean/log-densities",
+      "tier": "fast",
+      "expected": "src/model.py",
+      "reproduced": "bitwise identical",
+      "tolerance": 0,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "source": "src/model.py"
+      }
+    },
+    {
+      "name": "Nonlinear data (Gaussian/t, scale 1/2)",
+      "tier": "fast",
+      "expected": "src/model.py",
+      "reproduced": "bitwise identical",
+      "tolerance": 0,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "source": "src/model.py"
+      }
+    },
+    {
+      "name": "S_post, m_post vs analytic_posterior",
+      "tier": "fast",
+      "expected": "src/model.py",
+      "reproduced": "identical to 1e-13",
+      "tolerance": 1e-13,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "source": "src/model.py"
+      }
+    },
+    {
+      "name": "Phase 1 whitened mean/var",
+      "tier": "fast",
+      "expected": [
+        -0.000844,
+        1.000938
+      ],
+      "reproduced": [
+        -0.0008444389,
+        1.0009384063
+      ],
+      "tolerance": 1e-06,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "test": "phase1"
+      }
+    },
+    {
+      "name": "Phase 3 exact coverage 68/95",
+      "tier": "fast",
+      "expected": [
+        0.67,
+        0.95
+      ],
+      "reproduced": [
+        0.6699333333333334,
+        0.9496666666666668
+      ],
+      "tolerance": 1e-12,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "test": "phase3_exact"
+      }
+    },
+    {
+      "name": "MI by band (nats)",
+      "tier": "fast",
+      "expected": [
+        2.62259,
+        4.88187,
+        5.7679,
+        6.31063,
+        6.64801
+      ],
+      "reproduced": [
+        2.622590134067454,
+        4.881870388616724,
+        5.767897270463886,
+        6.310625556817857,
+        6.648009099536459
+      ],
+      "tolerance": 1e-12,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "test": "phase3_linear"
+      }
+    },
+    {
+      "name": "Phase 1 grid KL",
+      "tier": "fast",
+      "expected": 0.0,
+      "reproduced": 1e-17,
+      "tolerance": 0.01,
+      "wall_sec": null,
+      "seed": null,
+      "config": {
+        "grid_n": [
+          31,
+          51
+        ]
+      }
+    },
+    {
+      "name": "Phase 2 C2ST, 10k sims",
+      "tier": "slow",
+      "expected": 0.5867749999999999,
+      "reproduced": 0.5782,
+      "tolerance": 0.05,
+      "wall_sec": 81.68,
+      "seed": 123,
+      "config": {
+        "n_sim": 10000,
+        "seed": 123,
+        "seed_scheme": "separate",
+        "theta_seed": 12000,
+        "x_seed": 13000,
+        "shared_data_seed": null,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "Phase 3 NPE coverage 68/95",
+      "tier": "slow",
+      "expected": [
+        0.6836666666666668,
+        0.957
+      ],
+      "reproduced": [
+        0.683,
+        0.9573
+      ],
+      "tolerance": 0.06,
+      "wall_sec": null,
+      "seed": 123,
+      "config": {
+        "n_sim": 100000,
+        "seed": 123,
+        "seed_scheme": "separate",
+        "theta_seed": 102000,
+        "x_seed": 103000,
+        "shared_data_seed": null,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "nonlinear_npe_sbc_truth 68/95",
+      "tier": "slow",
+      "expected": [
+        0.686,
+        0.9483333333333333
+      ],
+      "reproduced": [
+        0.703,
+        0.952
+      ],
+      "tolerance": 0.06,
+      "wall_sec": null,
+      "seed": 101,
+      "config": {
+        "n_sim": 100000,
+        "seed": 101,
+        "seed_scheme": "shared",
+        "theta_seed": null,
+        "x_seed": null,
+        "shared_data_seed": 101,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "misspec matched_gaussian 68/95",
+      "tier": "slow",
+      "expected": [
+        0.71,
+        0.948
+      ],
+      "reproduced": [
+        0.7233,
+        0.9447
+      ],
+      "tolerance": 0.06,
+      "wall_sec": null,
+      "seed": 101,
+      "config": {
+        "n_sim": 100000,
+        "seed": 101,
+        "seed_scheme": "shared",
+        "theta_seed": null,
+        "x_seed": null,
+        "shared_data_seed": 101,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "misspec student_t_nu3 68/95",
+      "tier": "slow",
+      "expected": [
+        0.778,
+        0.968
+      ],
+      "reproduced": [
+        0.7747,
+        0.9693
+      ],
+      "tolerance": 0.06,
+      "wall_sec": null,
+      "seed": 101,
+      "config": {
+        "n_sim": 100000,
+        "seed": 101,
+        "seed_scheme": "shared",
+        "theta_seed": null,
+        "x_seed": null,
+        "shared_data_seed": 101,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "misspec underestimated_2x 68/95",
+      "tier": "slow",
+      "expected": [
+        0.43266666666666664,
+        0.756
+      ],
+      "reproduced": [
+        0.436,
+        0.7473
+      ],
+      "tolerance": 0.07,
+      "wall_sec": null,
+      "seed": 101,
+      "config": {
+        "n_sim": 100000,
+        "seed": 101,
+        "seed_scheme": "shared",
+        "theta_seed": null,
+        "x_seed": null,
+        "shared_data_seed": 101,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "Nonlinear density KL 31^3/51^3",
+      "tier": "slow",
+      "expected": [
+        0.2400067873001203,
+        0.2398355086491118
+      ],
+      "reproduced": [
+        0.3419,
+        0.343
+      ],
+      "tolerance": 0.15,
+      "wall_sec": null,
+      "seed": 101,
+      "config": {
+        "n_sim": 100000,
+        "seed": 101,
+        "seed_scheme": "shared",
+        "theta_seed": null,
+        "x_seed": null,
+        "shared_data_seed": 101,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "Phase 2 C2ST, 100k sims",
+      "tier": "full",
+      "expected": 0.5304083333333334,
+      "reproduced": 0.5296,
+      "tolerance": 0.05,
+      "wall_sec": 205.6,
+      "seed": 123,
+      "config": {
+        "n_sim": 100000,
+        "seed": 123,
+        "seed_scheme": "separate",
+        "theta_seed": 102000,
+        "x_seed": 103000,
+        "shared_data_seed": null,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    },
+    {
+      "name": "Phase 2 C2ST, 1M sims",
+      "tier": "full",
+      "expected": 0.514325,
+      "reproduced": 0.5192,
+      "tolerance": 0.05,
+      "wall_sec": 1424.5,
+      "seed": 123,
+      "config": {
+        "n_sim": 1000000,
+        "seed": 123,
+        "seed_scheme": "separate",
+        "theta_seed": 1002000,
+        "x_seed": 1003000,
+        "shared_data_seed": null,
+        "noise_kind": "gaussian",
+        "noise_scale": 1.0,
+        "density_estimator": "maf",
+        "show_train_summary": false
+      }
+    }
+  ],
+  "wall_notes": {
+    "train_wall_sec_100k": 154.0,
+    "train_wall_sec_1m": 1372.1,
+    "full_suite_wall_sec": 1630.4,
+    "null_wall_sec": "not recorded for that earlier run"
+  },
+  "notes": [
+    "Tolerances are fixed and derived from binomial SE / C2ST test-set size.",
+    "Statistical tolerances apply only to NPE-dependent results; drift is reported."
+  ],
+  "versions": {
+    "python": "3.14.6",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "torch": "2.16.0",
+    "sbi": "0.28.0",
+    "threadpoolctl": "3.8.0",
+    "blas": "accelerate:unknown"
+  },
+  "timestamp_utc": "2026-12-18T16:07:42.293807+00:00"
+}
