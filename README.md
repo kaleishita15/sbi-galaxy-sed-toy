@@ -2,6 +2,8 @@
 
 > Exploratory preparatory study in toy models. Not a research result.
 
+Results site: https://kaleishita15.github.io/sbi-galaxy-sed-toy/ · Library: [`posteriorcheck/`](posteriorcheck/)
+
 How close is a neural posterior estimator (NPE) to the exact posterior in a toy galaxy-SED model, and where does it fail?
 
 ![Key figure: NPE-only coverage under noise misspecification](figures/phase4_misspec_npe_coverage.png)
@@ -14,7 +16,7 @@ The earlier `phase4_noise_degradation.png` was excluded: it came from the refere
 - **Calibrated:** 68% / 95% coverage **0.684 / 0.957**; SBC ranks centred near 0.5.
 - **Information content:** NPE-estimated mutual information within **0.7%** of the closed form (nats).
 - **Noise misspecification:** 2× underestimated noise drops 68% coverage to **0.433**, versus **0.710** for matched noise.
-- **Not resolved:** on the nonlinear model, NPE is calibrated against true parameters (**0.686 / 0.948**), but its density disagrees with the grid reference (KL ≈ **0.24 nats**). The previously reported 7.78 nats came from an inconsistent early implementation and is superseded.
+- **Not resolved:** on the nonlinear model, NPE is calibrated against true parameters (**0.686 / 0.948**), but its density disagrees with the grid reference. In the original run (10⁵ training simulations; a single training run, data seed 101, PyTorch not seeded) KL(grid ‖ NPE) was **0.24 nats**; in library re-runs it falls with training budget (mean 1.28 → 0.31 → 0.15 nats at 10⁴ / 10⁵ / 10⁶ simulations, 3 / 3 / 2 seeds) and varies across training seeds at 10⁵ (10 seeds: mean 0.26, std 0.04, range 0.22–0.34). Whether it reaches zero is untested, and the grid reference has only been validated on the linear model. The previously reported 7.78 nats came from an inconsistent early implementation and is superseded.
 
 ## Scope and what this does not claim
 
@@ -32,7 +34,7 @@ This is an exploratory toy-model study, not research on real galaxies and not pe
 ## Methods
 
 - Exact posterior: `S_post = (S0⁻¹ + Aᵀ Sn⁻¹ A)⁻¹`, `m_post = S_post (S0⁻¹ μ0 + Aᵀ Sn⁻¹ (x − b))`.
-- NPE: `sbi` 0.28.0 with a masked autoregressive flow (`MAFConfig`), trained on 10⁴, 10⁵ and 10⁶ simulations; the prior passed to `sbi` matches the simulator prior. Seeds are fixed in the scripts (e.g. 42, 123, 2026, 101).
+- NPE: `sbi` 0.28.0 with a masked autoregressive flow (`MAFConfig`), trained on 10⁴, 10⁵ and 10⁶ simulations; the prior passed to `sbi` matches the simulator prior. Data and simulation seeds are fixed in the scripts (e.g. 42, 123, 2026, 101); the original scripts did not seed PyTorch, so NPE training is not bit-for-bit reproducible.
 - Metrics: C2ST, posterior mean/width errors, Gaussian-approximation KL for Phase 2, discrete quadrature KL for Phase 4, coverage, SBC ranks, and mutual information in **nats**.
 
 ## Results by phase
@@ -96,12 +98,22 @@ The first nonlinear grid comparison gave C2ST ≈ 1.0 and coverage ≈ 100%. Tha
 
 I therefore stopped using C2ST against grid samples. The replacement was density-based discrete KL over grid cell probabilities, validated to be ≈ 0 on Phase 1 at 31³ and 51³. On the nonlinear model, KL(grid ‖ NPE) is **0.240 / 0.240 nats** at 31³ / 51³. It is stable but not zero, so it is reported as unresolved rather than as ground-truth agreement. The earlier 7.78 nats value used an inconsistent simulator/quadrature version and is not used.
 
+The original 0.240 came from a single training run at 10⁵ simulations. In library re-runs (`results/kl_vs_nsim.json`, `results/seed_variance_kl.json`) the nonlinear KL depends on training budget and seed. Standard deviations are across seeds (population, ddof = 0).
+
+| Sims | Seeds | KL(grid ‖ NPE), mean ± std (nats) | Marginal coverage 68% / 95% (mean) |
+|---|---|---|---|
+| 10⁴ | 3 | 1.285 ± 0.073 | 0.703 / 0.961 |
+| 10⁵ | 3 | 0.308 ± 0.034 | 0.700 / 0.949 |
+| 10⁶ | 2 | 0.151 ± 0.017 | 0.706 / 0.953 |
+
+At 10⁵, ten training seeds give a mean of 0.259 (std 0.041, range 0.220–0.342). Marginal coverage stayed near nominal at every budget, including where KL was largest; this is an observation about this toy setup, not a general claim.
+
 Outputs: `figures/phase4_grid_jitter_check.png`, `figures/phase4_density_kl.png`.
 
 ## Limitations
 
 - Toy models only; no real photometry.
-- Nonlinear NPE-vs-grid KL (**0.240 nats**) is unresolved. Possible causes include a grid centred on the NPE posterior rather than the true posterior, flow-density leakage outside the prior support, a narrow degenerate direction that is hard to resolve, and finite grid resolution. A long MCMC/dynesty reference is the natural next check.
+- Nonlinear NPE-vs-grid KL (**0.240 nats** in the original run) is unresolved; in library re-runs it falls with training budget, but whether it reaches zero is untested. Possible causes include a grid centred on the NPE posterior rather than the true posterior, flow-density leakage outside the prior support, a narrow degenerate direction that is hard to resolve, and finite grid resolution. A long MCMC/dynesty reference is the natural next check.
 - Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.
 - Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.
 - Not peer reviewed.
@@ -114,7 +126,7 @@ bash run_all.sh          # full run: CPU-only, roughly 45–60 minutes
 bash run_all.sh --quick  # reduced run for a quick check, roughly 5–8 minutes
 ```
 
-Seeds are fixed. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.
+Data and simulation seeds are fixed; the `posteriorcheck` library also sets and records every training seed. NPE-dependent numbers reproduce within sampling tolerance, not exactly. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.
 
 ## Repository layout
 
