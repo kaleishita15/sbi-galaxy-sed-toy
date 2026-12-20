@@ -6,7 +6,7 @@ authors:
   - family-names: "Kale"
     given-names: "Ishita"
 version: 0.1.0
-# date-released: "YYYY-MM-DD"  # Set to the actual release day before tagging/publishing.
+date-released: "2026-12-20"
 license: MIT
 repository-code: "https://github.com/kaleishita15/sbi-galaxy-sed-toy"
 url: "https://kaleishita15.github.io/sbi-galaxy-sed-toy/"
