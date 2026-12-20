@@ -13,12 +13,24 @@ from __future__ import annotations
 
 import numpy as np
 
-
-def c2st(samples_p: np.ndarray, samples_q: np.ndarray, seed: int = 0) -> float:
-    """Return classifier accuracy; 0.5 means indistinguishable."""
+try:
     from sklearn.model_selection import train_test_split
     from sklearn.neural_network import MLPClassifier
     from sklearn.preprocessing import StandardScaler
+except ModuleNotFoundError as e:
+    _SKLEARN_IMPORT_ERROR = e
+else:
+    _SKLEARN_IMPORT_ERROR = None
+
+
+def c2st(samples_p: np.ndarray, samples_q: np.ndarray, seed: int = 0) -> float:
+    """Return classifier accuracy; 0.5 means indistinguishable."""
+    if _SKLEARN_IMPORT_ERROR is not None:
+        missing = _SKLEARN_IMPORT_ERROR.name or "scikit-learn"
+        raise ImportError(
+            f"posteriorcheck.diagnostics.c2st requires optional dependency {missing!r}. "
+            "Install with: pip install 'posteriorcheck[npe]'"
+        ) from _SKLEARN_IMPORT_ERROR
 
     rng = np.random.default_rng(seed)
     p = np.asarray(samples_p)

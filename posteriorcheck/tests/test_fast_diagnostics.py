@@ -242,6 +242,17 @@ def test_presets_match_repo_budgets():
 
 
 def test_website_reports_are_json_serializable_with_metadata():
+    from pathlib import Path
+
+    repo_root = Path(__file__).resolve().parents[2]
+    results_dir = repo_root / "results"
+    if not (results_dir / "phase2_summary.json").exists():
+        pytest.skip("repo result JSON files not available in this test environment")
+
+    from posteriorcheck.experiments import kl_vs_nsim
+    if not (kl_vs_nsim.RESULTS_DIR / "phase2_summary.json").exists():
+        pytest.skip("repo result JSON files not resolvable by installed package")
+
     from posteriorcheck.experiments.kl_vs_nsim import (
         full_regression_report,
         seed_variance_report,

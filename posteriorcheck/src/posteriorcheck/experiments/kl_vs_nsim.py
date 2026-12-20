@@ -26,7 +26,19 @@ from ..inference.npe import npe_log_prob, sample_npe, train_npe
 from ..reference.grid import GridReference, discrete_kl, grid_from_density_fn
 from ..simulators.nonlinear_sed import NonlinearSED
 
-REPO_ROOT = Path(__file__).resolve().parents[4]
+def _find_repo_root() -> Path:
+    # Source checkout: .../<repo>/posteriorcheck/src/posteriorcheck/experiments/kl_vs_nsim.py
+    candidate = Path(__file__).resolve().parents[4]
+    if (candidate / "results").is_dir() and (candidate / "posteriorcheck").is_dir():
+        return candidate
+    # Installed wheel / other contexts: prefer current working directory if it looks like the repo.
+    cwd = Path.cwd().resolve()
+    if (cwd / "results").is_dir():
+        return cwd
+    return candidate
+
+
+REPO_ROOT = _find_repo_root()
 RESULTS_DIR = REPO_ROOT / "results"
 
 # Exactly the settings of run_kl_seed_study / the 10-seed study.
