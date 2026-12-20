@@ -1,5 +1,6 @@
 ---
 import "../styles/global.css";
+import data from "../data/generated/site-data.json";
 
 interface Props {
   title: string;
@@ -19,7 +20,14 @@ const links = [
   { href: "/widget/", label: "Exact posterior widget" },
   { href: "/reproduce/", label: "Reproducibility" },
   { href: "/limitations/", label: "Limitations" },
+  { href: "/install/", label: "Install" },
+  { href: "/quickstart/", label: "Quickstart" },
+  { href: "/api/", label: "API" },
+  { href: "/cite/", label: "Cite" },
 ];
+if (data.meta.writeup_exists) {
+  links.push({ href: "/writeup/", label: "Writeup" });
+}
 ---
 
 <!doctype html>

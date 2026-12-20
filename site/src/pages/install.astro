@@ -1,0 +1,53 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+
+const pkg = data.package;
+const citation = data.citation;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+const npeDeps = pkg.extras.npe ?? [];
+---
+
+<Layout title="Install posteriorcheck" description="Installation, supported Python and dependencies for posteriorcheck.">
+  <h1>Install posteriorcheck</h1>
+  <p class="banner">{data.home.banner}. Not peer reviewed.</p>
+  <p>
+    Current version: <strong>{pkg.version}</strong> (read from <code>_version.py</code>).
+    The API is not yet stable: the {pkg.version} series may change between releases.
+  </p>
+
+  <h2>Core package</h2>
+  <p>Exact/reference simulators and diagnostics, without PyTorch, sbi or scikit-learn:</p>
+  <pre><code>pip install posteriorcheck</code></pre>
+  <p>Core dependencies, from <code>posteriorcheck/pyproject.toml</code>:</p>
+  <ul>
+    {pkg.core_dependencies.map((dep) => <li><code>{dep}</code></li>)}
+  </ul>
+
+  <h2>Optional NPE extra</h2>
+  <p>Neural posterior estimation, sampling and C2ST comparisons:</p>
+  <pre><code>pip install "posteriorcheck[npe]"</code></pre>
+  <p>Additional dependencies supplied by the <code>npe</code> extra:</p>
+  <ul>
+    {npeDeps.map((dep) => <li><code>{dep}</code></li>)}
+  </ul>
+
+  <h2>Supported Python</h2>
+  <p>Declared requirement: <code>{pkg.python_requires}</code>. Classifiers:</p>
+  <ul>
+    {pkg.python_classifiers.map((c) => <li>{c}</li>)}
+  </ul>
+
+  <h2>Links</h2>
+  <ul>
+    <li><a href={pkg.pypi_url}>posteriorcheck on PyPI</a></li>
+    <li><a href={pkg.repo_url}>Source repository</a></li>
+    {citation.doi && (
+      <li>
+        Zenodo concept DOI: <a href={`https://doi.org/${citation.doi}`}>{citation.doi}</a>
+      </li>
+    )}
+    <li><a href={base + "/quickstart/"}>Quickstart examples</a></li>
+    <li><a href={base + "/api/"}>API reference</a></li>
+  </ul>
+</Layout>

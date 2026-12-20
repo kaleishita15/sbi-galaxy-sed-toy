@@ -1,0 +1,52 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+
+const c = data.citation;
+---
+
+<Layout title="Cite posteriorcheck" description="Citation and BibTeX generated from CITATION.cff.">
+  <h1>Cite posteriorcheck</h1>
+  <p class="banner">{data.home.banner}. Not peer reviewed.</p>
+  <p>{c.message}</p>
+  <p>All fields below come from <code>CITATION.cff</code>.</p>
+
+  <h2>Citation text</h2>
+  <p id="citation-text">{c.text}</p>
+  <button type="button" class="copy-button" data-copy="citation-text" aria-describedby="copy-status">
+    Copy citation
+  </button>
+
+  <h2>BibTeX</h2>
+  <pre id="bibtex">{c.bibtex}</pre>
+  <button type="button" class="copy-button" data-copy="bibtex" aria-describedby="copy-status">
+    Copy BibTeX
+  </button>
+
+  <p id="copy-status" role="status" aria-live="polite" class="muted"></p>
+
+  <h2>Links</h2>
+  <ul>
+    <li>Version: {c.version}</li>
+    {c.date_released && <li>Released: {c.date_released}</li>}
+    {c.url && <li><a href={c.url}>{c.url}</a></li>}
+    {c.repository_code && <li><a href={c.repository_code}>{c.repository_code}</a></li>}
+    {c.doi && <li>Zenodo concept DOI: <a href={`https://doi.org/${c.doi}`}>{c.doi}</a></li>}
+  </ul>
+
+  <script>
+    const status = document.getElementById("copy-status");
+    document.querySelectorAll<HTMLButtonElement>("button[data-copy]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const target = document.getElementById(button.dataset.copy ?? "");
+        const text = target?.textContent ?? "";
+        try {
+          await navigator.clipboard.writeText(text);
+          if (status) status.textContent = `${button.textContent?.trim()} copied to clipboard.`;
+        } catch {
+          if (status) status.textContent = "Copy failed; please select the text manually.";
+        }
+      });
+    });
+  </script>
+</Layout>

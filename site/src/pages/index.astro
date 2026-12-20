@@ -8,6 +8,8 @@ const biggest = c2st[0];
 const cov = data.home.coverage;
 const mi = data.home.mi;
 const mis = data.home.misspec;
+const pkg = data.package;
+const doi = data.citation.doi;
 const fmt = (v: number) => v.toFixed(3);
 ---
 
@@ -37,6 +39,21 @@ const fmt = (v: number) => v.toFixed(3);
       <p>68% coverage when noise is underestimated, versus {fmt(mis.matched68)} with matched Gaussian noise.</p>
     </li>
   </ul>
+
+  <section class="card package-cta" aria-labelledby="package-cta-heading">
+    <h2 id="package-cta-heading">Package</h2>
+    <p>Install the library with <code>pip install posteriorcheck</code> (version {pkg.version}; API not yet stable).</p>
+    <p>
+      <a href={pkg.pypi_url}>posteriorcheck on PyPI</a> ·
+      <a href={base + "/install/"}>Install</a> ·
+      <a href={base + "/quickstart/"}>Quickstart</a> ·
+      <a href={base + "/api/"}>API</a> ·
+      <a href={base + "/cite/"}>Cite</a>
+    </p>
+    {doi && (
+      <p>Zenodo concept DOI: <a class="badge" href={`https://doi.org/${doi}`}>{doi}</a></p>
+    )}
+  </section>
 
   <h2>Where to go next</h2>
   <p>The phase pages show the study in order. <a href={base + "/audit/"}>The audit</a> documents a reference-sampler artifact. <a href={base + "/unresolved/"}>What is unresolved</a> shows the nonlinear density comparison across training budgets. The <a href={base + "/widget/"}>widget</a> computes the exact linear-Gaussian posterior in the browser.</p>

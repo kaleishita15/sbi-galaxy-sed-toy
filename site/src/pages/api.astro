@@ -1,0 +1,53 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+---
+
+<Layout title="API reference" description="Public functions and classes in posteriorcheck, generated from source.">
+  <h1>API reference</h1>
+  <p class="banner">{data.home.banner}. Not peer reviewed.</p>
+  <p>
+    Generated at build time from <code>{data.api.source}</code> using Python's <code>ast</code>.
+    Only source text is parsed; torch, sbi and scikit-learn are never imported by this page.
+  </p>
+  <p>
+    Items marked <span class="badge badge-npe">npe extra</span> require
+    <code>pip install "posteriorcheck[npe]"</code>.
+  </p>
+
+  {data.api.modules.map((mod) => (
+    <section aria-labelledby={`api-${mod.file.replace(/[^a-zA-Z0-9]/g, "-")}`}>
+      <h2 id={`api-${mod.file.replace(/[^a-zA-Z0-9]/g, "-")}`}>
+        <code>{mod.module}</code>
+        {mod.needs_npe && <span class="badge badge-npe">npe extra</span>}
+      </h2>
+      <p>Source: <code>{mod.file}</code></p>
+
+      {mod.functions.map((fn) => (
+        <article class="api-item">
+          <h3><code>{fn.signature}</code>{fn.needs_npe && <span class="badge badge-npe">npe extra</span>}</h3>
+          {fn.docstring
+            ? <pre class="doc">{fn.docstring}</pre>
+            : <p class="muted">No docstring in source.</p>}
+        </article>
+      ))}
+
+      {mod.classes.map((cls) => (
+        <article class="api-item">
+          <h3><code>{cls.signature}</code>{cls.needs_npe && <span class="badge badge-npe">npe extra</span>}</h3>
+          {cls.docstring
+            ? <pre class="doc">{cls.docstring}</pre>
+            : <p class="muted">No docstring in source.</p>}
+          {cls.methods.map((method) => (
+            <div class="api-method">
+              <h4><code>{method.signature}</code>{method.needs_npe && <span class="badge badge-npe">npe extra</span>}</h4>
+              {method.docstring
+                ? <pre class="doc">{method.docstring}</pre>
+                : <p class="muted">No docstring in source.</p>}
+            </div>
+          ))}
+        </article>
+      ))}
+    </section>
+  ))}
+</Layout>
