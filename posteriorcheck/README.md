@@ -101,6 +101,10 @@ print(c2st(exact_samples, npe_samples, seed=4))
 - Grid references are density/cell-probability objects; use discrete KL, not C2ST against lattice samples.
 - The API is not yet stable (`0.1.0`).
 
+## Citing
+
+DOI to be added after the first archived release; see `CITATION.cff`.
+
 ## License
 
 MIT. See [LICENSE](https://github.com/kaleishita15/sbi-galaxy-sed-toy/blob/main/posteriorcheck/LICENSE).
