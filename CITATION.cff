@@ -95,8 +95,9 @@ references:
       - given-names: "I."
         family-names: "Murray"
     title: "Fast epsilon-free Inference of Simulation Models with Bayesian Conditional Density Estimation"
+    url: https://arxiv.org/abs/1605.06376
     year: 2016
-    notes: "NeurIPS 2016. UNVERIFIED for pages/URL."
+    notes: "NeurIPS 2016. arXiv:1605.06376."
   - type: generic
     authors:
       - given-names: "G."
@@ -108,7 +109,7 @@ references:
     title: "Masked Autoregressive Flow for Density Estimation"
     year: 2017
     url: https://arxiv.org/abs/1705.07057
-    notes: "NeurIPS 2017. arXiv:1705.07057. UNVERIFIED."
+    notes: "arXiv:1705.07057, 2017."
   - type: generic
     authors:
       - given-names: "D."
@@ -118,7 +119,7 @@ references:
     title: "Revisiting Classifier Two-Sample Tests"
     year: 2017
     url: https://arxiv.org/abs/1610.06545
-    notes: "ICLR 2017. arXiv:1610.06545. UNVERIFIED."
+    notes: "arXiv:1610.06545, 2016."
   - type: generic
     authors:
       - family-names: "Deistler"
@@ -132,3 +133,26 @@ references:
     year: 2025
     url: https://arxiv.org/abs/2508.12939
     notes: "arXiv:2508.12939, 2025."
+  - type: article
+    authors:
+      - family-names: "Cranmer"
+        given-names: "Kyle"
+      - family-names: "Brehmer"
+        given-names: "Johann"
+      - family-names: "Louppe"
+        given-names: "Gilles"
+    title: "The frontier of simulation-based inference"
+    journal: "Proceedings of the National Academy of Sciences"
+    volume: 117
+    start: 30055
+    end: 30062
+    year: 2020
+  - type: article
+    authors:
+      - family-names: "Conroy"
+        given-names: "Charlie"
+    title: "Modeling the Panchromatic Spectral Energy Distributions of Galaxies"
+    journal: "Annual Review of Astronomy and Astrophysics"
+    volume: 51
+    start: 393
+    year: 2013

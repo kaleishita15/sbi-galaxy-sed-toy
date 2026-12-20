@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-12-20T15:25:37.206303+00:00",
+  "generated_utc": "2026-12-20T12:35:46.903342+00:00",
   "source": "posteriorcheck (exact_posterior + closed_form_mi_by_band_count)",
   "tolerance": 1e-09,
   "vectors": [
