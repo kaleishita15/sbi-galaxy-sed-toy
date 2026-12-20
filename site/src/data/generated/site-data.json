@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-12-20T12:35:46.720434+00:00",
+    "generated_utc": "2026-12-20T15:04:33.075914+00:00",
     "sources": [
       "results/phase1_validation.json",
       "results/phase2_summary.json",
@@ -688,7 +688,7 @@
     ],
     "version": "0.1.0",
     "date_released": "2026-12-20",
-    "doi": null,
+    "doi": "10.5281/zenodo.25440893",
     "url": "https://kaleishita15.github.io/sbi-galaxy-sed-toy/",
     "repository_code": "https://github.com/kaleishita15/sbi-galaxy-sed-toy",
     "license": "MIT",
@@ -701,8 +701,8 @@
       "toy models",
       "synthetic data"
     ],
-    "text": "Ishita Kale (2026). posteriorcheck: calibration and reference-posterior checks for simulation-based inference (Version 0.1.0). https://kaleishita15.github.io/sbi-galaxy-sed-toy/",
-    "bibtex": "@software{posteriorcheck,\n  title = {posteriorcheck: calibration and reference-posterior checks for simulation-based inference},\n  author = {Ishita Kale},\n  version = {0.1.0},\n  url = {https://kaleishita15.github.io/sbi-galaxy-sed-toy/},\n  date = {2026-12-20},\n  license = {MIT},\n}",
+    "text": "Ishita Kale (2026). posteriorcheck: calibration and reference-posterior checks for simulation-based inference (Version 0.1.0). https://kaleishita15.github.io/sbi-galaxy-sed-toy/ https://doi.org/10.5281/zenodo.25440893",
+    "bibtex": "@software{posteriorcheck,\n  title = {posteriorcheck: calibration and reference-posterior checks for simulation-based inference},\n  author = {Ishita Kale},\n  version = {0.1.0},\n  url = {https://kaleishita15.github.io/sbi-galaxy-sed-toy/},\n  doi = {10.5281/zenodo.25440893},\n  date = {2026-12-20},\n  license = {MIT},\n}",
     "source": "CITATION.cff"
   },
   "quickstart": {
