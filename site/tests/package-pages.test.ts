@@ -45,11 +45,11 @@ describe("generated package pages", () => {
     if (!doi) expect(page).not.toContain("10.5281");
   });
 
-  it("lists all six CITATION.cff references and the sbi reloaded DOI on /references/", () => {
+  it("lists all eight CITATION.cff references and the sbi reloaded DOI on /references/", () => {
     const refs = data.citation.references;
     const source = readRepo("CITATION.cff");
     const page = read("src/pages/references.astro");
-    expect(refs).toHaveLength(6);
+    expect(refs).toHaveLength(8);
     expect(page).toContain("data.citation.references");
     expect(page).toContain("ref.doi");
     expect(source).toContain("10.21105/joss.07754");

@@ -288,8 +288,8 @@ def parse_citation_references():
             key, _, value = stripped.partition(":")
             author[key.strip()] = _cff_scalar(value)
 
-    if len(refs) != 6:
-        raise ValueError(f"CITATION.cff: expected 6 references, found {len(refs)}")
+    if len(refs) != 8:
+        raise ValueError(f"CITATION.cff: expected 8 references, found {len(refs)}")
     for ref in refs:
         if not ref.get("type") or not ref.get("title") or not ref["authors"]:
             raise ValueError("CITATION.cff: incomplete reference entry")

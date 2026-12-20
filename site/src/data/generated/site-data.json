@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-12-20T15:25:36.922500+00:00",
+    "generated_utc": "2026-12-20T15:57:36.569997+00:00",
     "sources": [
       "results/phase1_validation.json",
       "results/phase2_summary.json",
@@ -787,8 +787,8 @@
         "issue": null,
         "number": null,
         "doi": null,
-        "url": null,
-        "notes": "NeurIPS 2016. UNVERIFIED for pages/URL."
+        "url": "https://arxiv.org/abs/1605.06376",
+        "notes": "NeurIPS 2016. arXiv:1605.06376."
       },
       {
         "type": "generic",
@@ -805,7 +805,7 @@
         "number": null,
         "doi": null,
         "url": "https://arxiv.org/abs/1705.07057",
-        "notes": "NeurIPS 2017. arXiv:1705.07057. UNVERIFIED."
+        "notes": "arXiv:1705.07057, 2017."
       },
       {
         "type": "generic",
@@ -821,7 +821,7 @@
         "number": null,
         "doi": null,
         "url": "https://arxiv.org/abs/1610.06545",
-        "notes": "ICLR 2017. arXiv:1610.06545. UNVERIFIED."
+        "notes": "arXiv:1610.06545, 2016."
       },
       {
         "type": "generic",
@@ -843,6 +843,41 @@
         "doi": null,
         "url": "https://arxiv.org/abs/2508.12939",
         "notes": "arXiv:2508.12939, 2025."
+      },
+      {
+        "type": "article",
+        "authors": [
+          "Kyle Cranmer",
+          "Johann Brehmer",
+          "Gilles Louppe"
+        ],
+        "title": "The frontier of simulation-based inference",
+        "journal": "Proceedings of the National Academy of Sciences",
+        "year": 2020,
+        "volume": 117,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": null,
+        "notes": null,
+        "start": "30055",
+        "end": "30062"
+      },
+      {
+        "type": "article",
+        "authors": [
+          "Charlie Conroy"
+        ],
+        "title": "Modeling the Panchromatic Spectral Energy Distributions of Galaxies",
+        "journal": "Annual Review of Astronomy and Astrophysics",
+        "year": 2013,
+        "volume": 51,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": null,
+        "notes": null,
+        "start": "393"
       }
     ]
   },
