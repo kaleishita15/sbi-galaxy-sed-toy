@@ -9,7 +9,7 @@ description = "Calibration and reference-posterior checks for simulation-based i
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
-authors = [{name = "sbi_sed_toy contributors"}]
+authors = [{name = "Ishita Kale"}]
 keywords = [
   "simulation-based-inference",
   "sbi",
