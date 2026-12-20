@@ -103,7 +103,7 @@ print(c2st(exact_samples, npe_samples, seed=4))
 
 ## Citing
 
-DOI to be added after the first archived release; see `CITATION.cff`.
+Concept DOI (all versions): [10.5281/zenodo.25440893](https://doi.org/10.5281/zenodo.25440893). See `CITATION.cff`.
 
 ## License
 
