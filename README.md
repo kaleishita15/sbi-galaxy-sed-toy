@@ -4,6 +4,8 @@
 
 Results site: https://kaleishita15.github.io/sbi-galaxy-sed-toy/ · Library: [`posteriorcheck/`](posteriorcheck/)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25440893.svg)](https://doi.org/10.5281/zenodo.25440893)
+
 How close is a neural posterior estimator (NPE) to the exact posterior in a toy galaxy-SED model, and where does it fail?
 
 ![Key figure: NPE-only coverage under noise misspecification](figures/phase4_misspec_npe_coverage.png)
