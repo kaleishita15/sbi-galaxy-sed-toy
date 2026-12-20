@@ -8,7 +8,6 @@ NPE-dependent results (in test_slow_regressions.py).
 from __future__ import annotations
 
 import numpy as np
-
 from posteriorcheck.diagnostics.information import closed_form_mi_linear_gaussian
 from posteriorcheck.reference.exact_gaussian import exact_posterior
 from posteriorcheck.simulators.linear_gaussian import LinearGaussianSED
