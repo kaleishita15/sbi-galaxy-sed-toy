@@ -56,8 +56,8 @@ def knn_entropy(samples: np.ndarray, k: int = 5) -> float:
     historical numbers can be reproduced. It is DIAGNOSTIC ONLY: it produced a
     negative information estimate in Phase 3 and is not used for reported MI.
     """
-    from scipy.special import digamma
     from scipy.spatial import cKDTree
+    from scipy.special import digamma
 
     x = np.asarray(samples)
     n, d = x.shape

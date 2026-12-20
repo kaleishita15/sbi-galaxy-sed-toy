@@ -6,24 +6,30 @@ import json
 
 import numpy as np
 import pytest
-
 from posteriorcheck.config import (
     C2STConfig,
     ExperimentResult,
     LinearGaussianConfig,
-    NPETrainConfig,
     NonlinearSEDConfig,
+    NPETrainConfig,
     library_versions,
 )
 from posteriorcheck.diagnostics.c2st import c2st
 from posteriorcheck.diagnostics.coverage import marginal_coverage
-from posteriorcheck.diagnostics.information import closed_form_mi_by_band_count, knn_entropy
+from posteriorcheck.diagnostics.information import (
+    closed_form_mi_by_band_count,
+    knn_entropy,
+)
 from posteriorcheck.diagnostics.sbc import sbc_ranks
 from posteriorcheck.diagnostics.whitened import whitened_residuals
 from posteriorcheck.experiments.presets import preset_configs
 from posteriorcheck.experiments.runner import make_result
 from posteriorcheck.reference.exact_gaussian import exact_posterior
-from posteriorcheck.reference.grid import GridReference, discrete_kl, grid_from_density_fn
+from posteriorcheck.reference.grid import (
+    GridReference,
+    discrete_kl,
+    grid_from_density_fn,
+)
 from posteriorcheck.simulators.linear_gaussian import LinearGaussianSED
 
 
@@ -136,10 +142,10 @@ def test_knn_entropy_reproduces_repo_formula():
     rng = np.random.default_rng(5)
     s = rng.normal(size=(120, 3))
     # Same formula as scripts/phase3_calibration_info.py knn_entropy.
-    from scipy.special import digamma
-    from scipy.spatial import cKDTree
-
     import math
+
+    from scipy.spatial import cKDTree
+    from scipy.special import digamma
 
     tree = cKDTree(s)
     dist, _ = tree.query(s, k=6)

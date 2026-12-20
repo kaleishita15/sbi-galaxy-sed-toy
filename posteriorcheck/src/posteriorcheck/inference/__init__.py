@@ -14,8 +14,9 @@ def _missing_extra(exc: ModuleNotFoundError) -> ImportError:
 def __getattr__(name):  # pragma: no cover - tiny import shim
     if name in {"train_npe", "build_sbi_prior", "npe_log_prob", "sample_npe"}:
         try:
-            import torch  # noqa: F401
             import sbi.utils  # noqa: F401
+            import torch  # noqa: F401
+
             from .npe import build_sbi_prior, npe_log_prob, sample_npe, train_npe
         except ModuleNotFoundError as e:
             raise _missing_extra(e) from e

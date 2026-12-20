@@ -6,6 +6,36 @@ import sys
 from pathlib import Path
 
 
+def test_package_version_is_single_sourced():
+    root = Path(__file__).resolve().parents[1] / "src"
+    code = r"""
+from pathlib import Path
+import posteriorcheck
+from posteriorcheck._version import __version__ as source_version
+try:
+    import tomllib
+except ModuleNotFoundError:
+    import tomli as tomllib
+pyproject = Path(%r)
+data = tomllib.loads(pyproject.read_text())
+assert 'version' not in data['project']
+assert data['project']['dynamic'] == ['version']
+assert data['tool']['setuptools']['dynamic']['version']['attr'] == 'posteriorcheck._version.__version__'
+assert posteriorcheck.__version__ == source_version == '0.1.0'
+try:
+    from importlib.metadata import version
+    assert version('posteriorcheck') == posteriorcheck.__version__
+except Exception:
+    # Source-tree only execution without installed metadata is acceptable.
+    pass
+print('ok')
+""" % str(Path(__file__).resolve().parents[1] / "pyproject.toml")
+    env = os.environ.copy()
+    env["PYTHONPATH"] = str(root) + (os.pathsep + env["PYTHONPATH"] if env.get("PYTHONPATH") else "")
+    proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, check=True)
+    assert proc.stdout.strip().splitlines()[-1] == "ok"
+
+
 def test_core_modules_import_and_run_without_npe_extra():
     """Core exact/reference/diagnostic path must work without torch/sbi/sklearn."""
     root = Path(__file__).resolve().parents[1] / "src"

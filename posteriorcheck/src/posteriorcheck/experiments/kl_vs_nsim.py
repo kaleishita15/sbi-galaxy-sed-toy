@@ -26,6 +26,7 @@ from ..inference.npe import npe_log_prob, sample_npe, train_npe
 from ..reference.grid import GridReference, discrete_kl, grid_from_density_fn
 from ..simulators.nonlinear_sed import NonlinearSED
 
+
 def _find_repo_root() -> Path:
     # Source checkout: .../<repo>/posteriorcheck/src/posteriorcheck/experiments/kl_vs_nsim.py
     candidate = Path(__file__).resolve().parents[4]
