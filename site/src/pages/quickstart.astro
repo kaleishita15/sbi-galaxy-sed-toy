@@ -1,0 +1,27 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+---
+
+<Layout title="Quickstart" description="Core and NPE quickstart examples from the posteriorcheck README.">
+  <h1>Quickstart</h1>
+  <p class="banner">{data.home.banner}. Not peer reviewed.</p>
+  <p>
+    Both blocks below are read directly from <code>posteriorcheck/README.md</code> at build time,
+    not retyped. See <a href={data.package.pypi_url}>PyPI</a> for installation.
+  </p>
+
+  <h2>Core example (no NPE extra)</h2>
+  <pre><code>{data.quickstart.core}</code></pre>
+
+  <h2>NPE example (optional extra)</h2>
+  <p>
+    This requires <code>pip install "posteriorcheck[npe]"</code>. It trains a small model and
+    takes about a minute on a CPU.
+  </p>
+  <pre><code>{data.quickstart.npe}</code></pre>
+
+  <p>
+    Source: <a href={data.citation.repository_code}>{data.citation.repository_code}</a>.
+  </p>
+</Layout>

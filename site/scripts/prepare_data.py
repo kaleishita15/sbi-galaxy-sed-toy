@@ -7,11 +7,13 @@ Run from the repo root: python3 site/scripts/prepare_data.py
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 import shutil
 import struct
 import sys
+import tomllib
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -21,6 +23,16 @@ RESULTS = ROOT / "results"
 FIGURES = ROOT / "figures"
 OUT = SITE / "src" / "data" / "generated"
 PUBLIC = SITE / "public"
+PKG_README = ROOT / "posteriorcheck" / "README.md"
+PYPROJECT = ROOT / "posteriorcheck" / "pyproject.toml"
+VERSION_FILE = ROOT / "posteriorcheck" / "src" / "posteriorcheck" / "_version.py"
+CITATION = ROOT / "CITATION.cff"
+PKG_SRC = ROOT / "posteriorcheck" / "src" / "posteriorcheck"
+PAGES = SITE / "src" / "pages"
+WRITEUP_SOURCE = SITE / "content" / "writeup.md"
+WRITEUP_PAGE = PAGES / "writeup.astro"
+WRITEUP_MARKER = "<!-- generated from site/content/writeup.md -->\n"
+HEAVY_MODULES = {"torch", "sbi", "sklearn"}
 
 
 def req(obj, key, path=""):
@@ -44,6 +56,27 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
+def git_config_text():
+    """Read git config from a normal checkout or a linked worktree."""
+    dotgit = ROOT / ".git"
+    if dotgit.is_dir():
+        return (dotgit / "config").read_text()
+    marker = dotgit.read_text().strip()
+    prefix = "gitdir: "
+    if not marker.startswith(prefix):
+        raise ValueError(f"unrecognised .git marker: {marker}")
+    gitdir = Path(marker[len(prefix):])
+    if not gitdir.is_absolute():
+        gitdir = (ROOT / gitdir).resolve()
+    common_file = gitdir / "commondir"
+    if common_file.exists():
+        common = Path(common_file.read_text().strip())
+        if not common.is_absolute():
+            common = (gitdir / common).resolve()
+        return (common / "config").read_text()
+    return (gitdir / "config").read_text()
+
+
 def read_readme():
     text = (ROOT / "README.md").read_text()
     question = next(
@@ -63,10 +96,349 @@ def read_readme():
         for line in text.split("## Limitations", 1)[1].split("## Reproduce", 1)[0].splitlines()
         if line.startswith("- ")
     ]
-    cfg = (ROOT / ".git" / "config").read_text()
+    cfg = git_config_text()
     origin_block = cfg.split('[remote "origin"]', 1)[1].split("[", 1)[0]
     repo_url = re.search(r"url\s*=\s*(\S+)", origin_block).group(1)
     return question, banner, causes, next_check, repro, limitations, repo_url
+
+
+def parse_citation():
+    """Parse the small CITATION.cff subset we use, with stdlib only.
+
+    Commented-out keys (e.g. a placeholder DOI) are ignored, so an absent DOI
+    really is absent rather than a literal '10.5281/zenodo.TBD'.
+    """
+    lines = CITATION.read_text().splitlines()
+    top: dict[str, str] = {}
+    authors: list[dict[str, str]] = []
+    keywords: list[str] = []
+    abstract: list[str] = []
+    section = None
+    for raw in lines:
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if indent == 0:
+            section = None
+            if ":" not in stripped:
+                continue
+            key, _, value = stripped.partition(":")
+            key = key.strip()
+            value = value.strip().strip('"').strip("'")
+            top[key] = value
+            if key == "authors":
+                section = "authors"
+            elif key == "keywords":
+                section = "keywords"
+            elif key == "abstract" and value in {">-", ">", "|-", "|"}:
+                section = "abstract"
+            continue
+        if section == "authors":
+            item = stripped[2:].strip() if stripped.startswith("- ") else stripped
+            if ":" not in item:
+                continue
+            key, _, value = item.partition(":")
+            pair = {key.strip(): value.strip().strip('"').strip("'")}
+            if stripped.startswith("- ") or not authors:
+                authors.append(pair)
+            else:
+                authors[-1].update(pair)
+        elif section == "keywords" and stripped.startswith("- "):
+            keywords.append(stripped[2:].strip().strip('"').strip("'"))
+        elif section == "abstract":
+            abstract.append(stripped)
+
+    def required(key):
+        if not top.get(key):
+            raise KeyError(f"CITATION.cff: missing {key}")
+        return top[key]
+
+    doi = top.get("doi")
+    if not doi or doi.lower() in {"tbd", "none", "null"}:
+        doi = None
+    names = []
+    for author in authors:
+        name = f"{author.get('given-names', '')} {author.get('family-names', '')}".strip()
+        if name:
+            names.append(name)
+    if not names:
+        raise KeyError("CITATION.cff: no authors")
+    title = required("title")
+    version = required("version")
+    url = top.get("url")
+    date = top.get("date-released")
+    year = date[:4] if date else ""
+    text = f"{', '.join(names)} ({year}). {title} (Version {version})."
+    if url:
+        text += f" {url}"
+    if doi:
+        text += f" https://doi.org/{doi}"
+    bib = [
+        "@software{posteriorcheck,",
+        f"  title = {{{title}}},",
+        f"  author = {{{' and '.join(names)}}},",
+        f"  version = {{{version}}},",
+    ]
+    if url:
+        bib.append(f"  url = {{{url}}},")
+    if doi:
+        bib.append(f"  doi = {{{doi}}},")
+    if date:
+        bib.append(f"  date = {{{date}}},")
+    if top.get("license"):
+        bib.append(f"  license = {{{top['license']}}},")
+    bib.append("}")
+    return {
+        "message": required("message"),
+        "title": title,
+        "type": top.get("type", "software"),
+        "authors": names,
+        "version": version,
+        "date_released": date,
+        "doi": doi,
+        "url": url,
+        "repository_code": top.get("repository-code"),
+        "license": top.get("license"),
+        "abstract": " ".join(abstract).strip() or None,
+        "keywords": keywords,
+        "text": text,
+        "bibtex": "\n".join(bib),
+        "source": "CITATION.cff",
+    }
+
+
+def read_package_version():
+    tree = ast.parse(VERSION_FILE.read_text())
+    for node in tree.body:
+        if isinstance(node, ast.Assign):
+            for target in node.targets:
+                if isinstance(target, ast.Name) and target.id == "__version__":
+                    if isinstance(node.value, ast.Constant) and isinstance(node.value.value, str):
+                        return node.value.value
+    raise KeyError("_version.py: __version__ not found")
+
+
+def read_pyproject_meta():
+    with PYPROJECT.open("rb") as handle:
+        project = tomllib.load(handle).get("project", {})
+    name = project.get("name")
+    requires = project.get("requires-python")
+    if not name or not requires:
+        raise KeyError("posteriorcheck/pyproject.toml: missing name or requires-python")
+    return {
+        "name": name,
+        "version": read_package_version(),
+        "python_requires": requires,
+        "python_classifiers": [
+            c for c in project.get("classifiers", [])
+            if c.startswith("Programming Language :: Python ::")
+        ],
+        "core_dependencies": list(project.get("dependencies", [])),
+        "extras": {key: list(value) for key, value in project.get("optional-dependencies", {}).items()},
+        "pypi_url": f"https://pypi.org/project/{name}/",
+        "source": "posteriorcheck/pyproject.toml + _version.py",
+    }
+
+
+def read_quickstart_blocks():
+    """Take the two python examples verbatim from the package README."""
+    blocks: dict[str, str] = {}
+    heading = None
+    fence = None
+    buffer: list[str] = []
+    for line in PKG_README.read_text().splitlines():
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            continue
+        stripped = line.strip()
+        if stripped.startswith("```") and fence is None:
+            language = stripped[3:].strip()
+            if language == "python" and heading and heading.startswith("Quickstart"):
+                fence = "core"
+            elif language == "python" and heading and heading.startswith("NPE example"):
+                fence = "npe"
+            else:
+                fence = "other"
+            buffer = []
+            continue
+        if fence is not None and stripped == "```":
+            if fence in {"core", "npe"}:
+                code = "\n".join(buffer).strip("\n")
+                if not code:
+                    raise ValueError(f"empty {fence} quickstart block in README")
+                blocks[fence] = code
+            fence = None
+            continue
+        if fence is not None:
+            buffer.append(line)
+    for key in ("core", "npe"):
+        if key not in blocks:
+            raise ValueError(f"missing {key} quickstart block in {PKG_README}")
+    return {"core": blocks["core"], "npe": blocks["npe"], "source": "posteriorcheck/README.md"}
+
+
+def _signature(node):
+    args = node.args
+    posonly = list(args.posonlyargs)
+    normal = list(args.args)
+    defaults = list(args.defaults)
+    all_pos = posonly + normal
+    offset = len(all_pos) - len(defaults)
+    parts = []
+    for index, arg in enumerate(all_pos):
+        part = arg.arg
+        if arg.annotation is not None:
+            part += ": " + ast.unparse(arg.annotation)
+        if index >= offset:
+            part += " = " + ast.unparse(defaults[index - offset])
+        parts.append(part)
+    if posonly:
+        parts.insert(len(posonly), "/")
+    if args.vararg is not None:
+        part = "*" + args.vararg.arg
+        if args.vararg.annotation is not None:
+            part += ": " + ast.unparse(args.vararg.annotation)
+        parts.append(part)
+    elif args.kwonlyargs:
+        parts.append("*")
+    for arg, default in zip(args.kwonlyargs, args.kw_defaults):
+        part = arg.arg
+        if arg.annotation is not None:
+            part += ": " + ast.unparse(arg.annotation)
+        if default is not None:
+            part += " = " + ast.unparse(default)
+        parts.append(part)
+    if args.kwarg is not None:
+        part = "**" + args.kwarg.arg
+        if args.kwarg.annotation is not None:
+            part += ": " + ast.unparse(args.kwarg.annotation)
+        parts.append(part)
+    signature = f"{node.name}({', '.join(parts)})"
+    if node.returns is not None:
+        signature += " -> " + ast.unparse(node.returns)
+    return signature
+
+
+def _needs_npe(node):
+    for child in ast.walk(node):
+        if isinstance(child, ast.Import):
+            if any(alias.name.split(".")[0] in HEAVY_MODULES for alias in child.names):
+                return True
+        elif isinstance(child, ast.ImportFrom) and child.module:
+            if child.module.split(".")[0] in HEAVY_MODULES:
+                return True
+    return False
+
+
+def _api_entry(node):
+    return {
+        "name": node.name,
+        "signature": _signature(node),
+        "docstring": ast.get_docstring(node) or "",
+        "needs_npe": _needs_npe(node),
+    }
+
+
+def build_api_reference():
+    """Read public signatures/docstrings from source with ast; never import."""
+    modules = []
+    packages = ("simulators", "reference", "diagnostics", "inference", "experiments")
+    paths = [PKG_SRC / "config.py"]
+    for package in packages:
+        paths.extend(sorted((PKG_SRC / package).glob("*.py")))
+    for path in paths:
+        if path.name == "__init__.py":
+            continue
+        tree = ast.parse(path.read_text())
+        functions = [
+            _api_entry(node)
+            for node in tree.body
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not node.name.startswith("_")
+        ]
+        classes = []
+        for node in tree.body:
+            if not isinstance(node, ast.ClassDef) or node.name.startswith("_"):
+                continue
+            init = next(
+                (
+                    child for child in node.body
+                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and child.name == "__init__"
+                ),
+                None,
+            )
+            signature = f"{node.name}{_signature(init) if init else '()'}"
+            classes.append({
+                "name": node.name,
+                "signature": signature,
+                "docstring": ast.get_docstring(node) or "",
+                "needs_npe": _needs_npe(node),
+                "methods": [
+                    _api_entry(child)
+                    for child in node.body
+                    if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                    and not child.name.startswith("_")
+                ],
+            })
+        if not functions and not classes:
+            continue
+        relative = path.relative_to(ROOT).as_posix()
+        module = "posteriorcheck.config" if path.name == "config.py" else \
+            "posteriorcheck." + path.parent.name
+        modules.append({
+            "module": module,
+            "file": relative,
+            "needs_npe": _needs_npe(tree),
+            "functions": functions,
+            "classes": classes,
+        })
+    if not modules:
+        raise ValueError("API reference generated no public modules")
+    if any(name in sys.modules for name in HEAVY_MODULES):
+        raise ValueError("API generation imported a heavy dependency")
+    return {"source": "posteriorcheck/src (parsed with ast)", "modules": modules}
+
+
+def sync_writeup_route():
+    """Emit the writeup route only when site/content/writeup.md exists."""
+    if WRITEUP_SOURCE.exists():
+        page = (
+            "---\n"
+            'import Layout from "../components/Layout.astro";\n'
+            'import data from "../data/generated/site-data.json";\n'
+            'import Content from "../../content/writeup.md";\n'
+            "---\n\n"
+            + WRITEUP_MARKER
+            + "<Layout title=\"Writeup\">\n"
+            + "  <h1>Writeup</h1>\n"
+            + "  <p class=\"banner\">{data.home.banner}. Not peer reviewed.</p>\n"
+            + "  <Content />\n"
+            + "</Layout>\n"
+        )
+        if not WRITEUP_PAGE.exists() or WRITEUP_PAGE.read_text() != page:
+            WRITEUP_PAGE.write_text(page)
+        return True
+    if WRITEUP_PAGE.exists() and WRITEUP_MARKER in WRITEUP_PAGE.read_text():
+        WRITEUP_PAGE.unlink()
+    return False
+
+
+def validate_pages(writeup_exists):
+    required = [
+        "index", "phase1", "phase2", "phase3", "phase4", "audit", "unresolved",
+        "widget", "reproduce", "limitations", "install", "quickstart", "api", "cite",
+    ]
+    if writeup_exists:
+        required.append("writeup")
+    for name in required:
+        path = PAGES / f"{name}.astro"
+        if not path.exists():
+            raise FileNotFoundError(f"missing site page: {path}")
+        source = path.read_text()
+        if "components/Layout.astro" not in source:
+            raise ValueError(f"page does not use the shared Layout: {path}")
 
 
 def main():
@@ -249,7 +621,7 @@ def main():
     data = {
         "meta": {
             "generated_utc": datetime.now(timezone.utc).isoformat(),
-            "sources": ["results/phase1_validation.json", "results/phase2_summary.json", "results/phase3_summary.json", "results/phase4_reference_audit.json", "results/phase4_refined_summary.json", "results/kl_vs_nsim.json", "results/seed_variance_kl.json", "results/full_regression.json", "README.md"],
+            "sources": ["results/phase1_validation.json", "results/phase2_summary.json", "results/phase3_summary.json", "results/phase4_reference_audit.json", "results/phase4_refined_summary.json", "results/kl_vs_nsim.json", "results/seed_variance_kl.json", "results/full_regression.json", "README.md", "CITATION.cff", "posteriorcheck/README.md", "posteriorcheck/pyproject.toml", "posteriorcheck/src/posteriorcheck/_version.py", "posteriorcheck/src"],
             "repo_url": repo_url,
             "versions": req(full, "versions"),
             "timestamp_utc": req(full, "timestamp_utc"),
@@ -362,6 +734,16 @@ def main():
             ],
         },
     }
+
+    citation = parse_citation()
+    package = read_pyproject_meta()
+    package["repo_url"] = data["meta"]["repo_url"]
+    data["package"] = package
+    data["citation"] = citation
+    data["quickstart"] = read_quickstart_blocks()
+    data["api"] = build_api_reference()
+    data["meta"]["writeup_exists"] = sync_writeup_route()
+    validate_pages(data["meta"]["writeup_exists"])
 
     target = OUT / "site-data.json"
     target.write_text(json.dumps(data, indent=2) + "\n")

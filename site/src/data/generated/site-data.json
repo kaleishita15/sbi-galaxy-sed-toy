@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-12-19T02:59:04.599421+00:00",
+    "generated_utc": "2026-12-20T15:04:33.075914+00:00",
     "sources": [
       "results/phase1_validation.json",
       "results/phase2_summary.json",
@@ -10,7 +10,12 @@
       "results/kl_vs_nsim.json",
       "results/seed_variance_kl.json",
       "results/full_regression.json",
-      "README.md"
+      "README.md",
+      "CITATION.cff",
+      "posteriorcheck/README.md",
+      "posteriorcheck/pyproject.toml",
+      "posteriorcheck/src/posteriorcheck/_version.py",
+      "posteriorcheck/src"
     ],
     "repo_url": "https://github.com/kaleishita15/sbi-galaxy-sed-toy.git",
     "versions": {
@@ -22,7 +27,8 @@
       "threadpoolctl": "3.8.0",
       "blas": "accelerate:unknown"
     },
-    "timestamp_utc": "2026-12-18T16:07:42.293807+00:00"
+    "timestamp_utc": "2026-12-18T16:07:42.293807+00:00",
+    "writeup_exists": false
   },
   "home": {
     "question": "How close is a neural posterior estimator (NPE) to the exact posterior in a toy galaxy-SED model, and where does it fail?",
@@ -385,7 +391,7 @@
       "a narrow degenerate direction that is hard to resolve",
       "finite grid resolution"
     ],
-    "next_check": "A long MCMC/dynesty reference is the natural next check.\n- Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.\n- Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.\n- Not peer reviewed.\n\n## Reproduce\n\n```bash\npip install -r requirements.txt\nbash run_all.sh          # full run: CPU-only, roughly 45\u201360 minutes\nbash run_all.sh --quick  # reduced run for a quick check, roughly 5\u20138 minutes\n```\n\nSeeds are fixed. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.\n\n## Repository layout\n\n```text\nsbi_sed_toy/\n\u251c\u2500\u2500 README.md\n\u251c\u2500\u2500 requirements.txt\n\u251c\u2500\u2500 LICENSE\n\u251c\u2500\u2500 .gitignore\n\u251c\u2500\u2500 run_all.sh\n\u251c\u2500\u2500 src/model.py                 # linear and nonlinear simulators\n\u251c\u2500\u2500 scripts/                     # phase scripts, audit and density-KL checks\n\u251c\u2500\u2500 results/                     # small summary JSONs only\n\u2514\u2500\u2500 figures/                     # plots referenced above\n```\n\n## Background and references\n\n- Cranmer, Brehmer & Louppe (2020), *The frontier of simulation-based inference*, PNAS 117, 30055\u201330062.\n- Conroy (2013), *Modeling the Panchromatic Spectral Energy Distributions of Galaxies*, ARA&A 51, 393.\n- Tejero-Cantero et al. (2020), *sbi: A toolkit for simulation-based inference*, JOSS 5(52), 2505.\n\n## Author and license\n\nIshita Kale \u00b7 MIT License (see `LICENSE`)",
+    "next_check": "A long MCMC/dynesty reference is the natural next check.\n- Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.\n- Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.\n- Not peer reviewed.\n\n## Reproduce\n\n```bash\npip install -r requirements.txt\nbash run_all.sh          # full run: CPU-only, roughly 45\u201360 minutes\nbash run_all.sh --quick  # reduced run for a quick check, roughly 5\u20138 minutes\n```\n\nData and simulation seeds are fixed; the `posteriorcheck` library also sets and records every training seed. NPE-dependent numbers reproduce within sampling tolerance, not exactly. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.\n\n## Repository layout\n\n```text\nsbi_sed_toy/\n\u251c\u2500\u2500 README.md\n\u251c\u2500\u2500 requirements.txt\n\u251c\u2500\u2500 LICENSE\n\u251c\u2500\u2500 .gitignore\n\u251c\u2500\u2500 run_all.sh\n\u251c\u2500\u2500 src/model.py                 # linear and nonlinear simulators\n\u251c\u2500\u2500 scripts/                     # phase scripts, audit and density-KL checks\n\u251c\u2500\u2500 results/                     # small summary JSONs only\n\u2514\u2500\u2500 figures/                     # plots referenced above\n```\n\n## Background and references\n\n- Cranmer, Brehmer & Louppe (2020), *The frontier of simulation-based inference*, PNAS 117, 30055\u201330062.\n- Conroy (2013), *Modeling the Panchromatic Spectral Energy Distributions of Galaxies*, ARA&A 51, 393.\n- Tejero-Cantero et al. (2020), *sbi: A toolkit for simulation-based inference*, JOSS 5(52), 2505.\n\n## Author and license\n\nIshita Kale \u00b7 MIT License (see `LICENSE`)",
     "seed_study_file": "results/seed_variance_kl.json",
     "seed_study_seeds": [
       101,
@@ -402,7 +408,7 @@
   },
   "limitations": [
     "Toy models only; no real photometry.",
-    "Nonlinear NPE-vs-grid KL (0.240 nats) is unresolved. Possible causes include a grid centred on the NPE posterior rather than the true posterior, flow-density leakage outside the prior support, a narrow degenerate direction that is hard to resolve, and finite grid resolution. A long MCMC/dynesty reference is the natural next check.",
+    "Nonlinear NPE-vs-grid KL (0.240 nats in the original run) is unresolved; in library re-runs it falls with training budget, but whether it reaches zero is untested. Possible causes include a grid centred on the NPE posterior rather than the true posterior, flow-density leakage outside the prior support, a narrow degenerate direction that is hard to resolve, and finite grid resolution. A long MCMC/dynesty reference is the natural next check.",
     "Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.",
     "Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.",
     "Not peer reviewed."
@@ -634,6 +640,667 @@
       {
         "label": "MIT license",
         "href": "/LICENSE"
+      }
+    ]
+  },
+  "package": {
+    "name": "posteriorcheck",
+    "version": "0.1.0",
+    "python_requires": ">=3.11",
+    "python_classifiers": [
+      "Programming Language :: Python :: 3",
+      "Programming Language :: Python :: 3 :: Only",
+      "Programming Language :: Python :: 3.11",
+      "Programming Language :: Python :: 3.12"
+    ],
+    "core_dependencies": [
+      "numpy>=2.3",
+      "scipy>=1.16",
+      "pydantic>=2.7"
+    ],
+    "extras": {
+      "npe": [
+        "torch>=2.5",
+        "sbi>=0.28,<0.29",
+        "scikit-learn>=1.7"
+      ],
+      "dev": [
+        "pytest>=8",
+        "ruff>=0.6",
+        "threadpoolctl>=3",
+        "build>=1.2",
+        "twine>=5"
+      ],
+      "plotting": [
+        "matplotlib>=3.7"
+      ]
+    },
+    "pypi_url": "https://pypi.org/project/posteriorcheck/",
+    "source": "posteriorcheck/pyproject.toml + _version.py",
+    "repo_url": "https://github.com/kaleishita15/sbi-galaxy-sed-toy.git"
+  },
+  "citation": {
+    "message": "If you use this software, please cite it using the metadata from this file.",
+    "title": "posteriorcheck: calibration and reference-posterior checks for simulation-based inference",
+    "type": "software",
+    "authors": [
+      "Ishita Kale"
+    ],
+    "version": "0.1.0",
+    "date_released": "2026-12-20",
+    "doi": "10.5281/zenodo.25440893",
+    "url": "https://kaleishita15.github.io/sbi-galaxy-sed-toy/",
+    "repository_code": "https://github.com/kaleishita15/sbi-galaxy-sed-toy",
+    "license": "MIT",
+    "abstract": "posteriorcheck provides calibration and reference-posterior checks for simulation-based inference on toy models and synthetic data. It is research code, not peer reviewed, and not a general-purpose SBI benchmarking framework.",
+    "keywords": [
+      "simulation-based inference",
+      "neural posterior estimation",
+      "calibration",
+      "posterior diagnostics",
+      "toy models",
+      "synthetic data"
+    ],
+    "text": "Ishita Kale (2026). posteriorcheck: calibration and reference-posterior checks for simulation-based inference (Version 0.1.0). https://kaleishita15.github.io/sbi-galaxy-sed-toy/ https://doi.org/10.5281/zenodo.25440893",
+    "bibtex": "@software{posteriorcheck,\n  title = {posteriorcheck: calibration and reference-posterior checks for simulation-based inference},\n  author = {Ishita Kale},\n  version = {0.1.0},\n  url = {https://kaleishita15.github.io/sbi-galaxy-sed-toy/},\n  doi = {10.5281/zenodo.25440893},\n  date = {2026-12-20},\n  license = {MIT},\n}",
+    "source": "CITATION.cff"
+  },
+  "quickstart": {
+    "core": "import numpy as np\n\nfrom posteriorcheck.diagnostics.coverage import marginal_coverage\nfrom posteriorcheck.diagnostics.whitened import posterior_consistency, whitened_residuals\nfrom posteriorcheck.reference.exact_gaussian import exact_posterior, sample_exact_posterior\nfrom posteriorcheck.simulators.linear_gaussian import LinearGaussianSED\n\nsim = LinearGaussianSED()\nrng = np.random.default_rng(0)\ntheta = sim.sample_prior(64, rng=rng)\nx = sim.simulate(theta, rng=np.random.default_rng(1))\n\n# Exact posterior for one observation.\nmu, cov = exact_posterior(sim, x[0])\nsamples = sample_exact_posterior(sim, x[0], n=2000, rng=np.random.default_rng(2))\nprint(mu.shape, cov.shape, samples.shape)  # (3,) (3, 3) (2000, 3)\n\n# Core diagnostics.\nwr = whitened_residuals(sim, theta, x)\npc = posterior_consistency(sim, theta, x, rng=np.random.default_rng(3), n_subset=32)\ncov_out = marginal_coverage(\n    theta[:8],\n    np.stack([\n        sample_exact_posterior(sim, x[i], n=500, rng=np.random.default_rng(100 + i))\n        for i in range(8)\n    ]),\n)\nprint(wr[\"overall_mean\"], pc[\"n_subset\"], cov_out[\"coverage_0_95_mean\"])",
+    "npe": "import numpy as np\n\nfrom posteriorcheck.config import NPETrainConfig\nfrom posteriorcheck.diagnostics.c2st import c2st\nfrom posteriorcheck.inference.npe import sample_npe, train_npe\nfrom posteriorcheck.reference.exact_gaussian import sample_exact_posterior\nfrom posteriorcheck.simulators.linear_gaussian import LinearGaussianSED\n\nsim = LinearGaussianSED()\ncfg = NPETrainConfig(n_sim=2000, seed=123, theta_seed=4000, x_seed=5000)\nresult = train_npe(sim, cfg)\n\ntheta = sim.sample_prior(1, np.random.default_rng(999))\nx = sim.simulate(theta, np.random.default_rng(1000))\nnpe_samples = sample_npe(result.posterior, x[0], 500, seed=2)\nexact_samples = sample_exact_posterior(sim, x[0], 500, np.random.default_rng(3))\nprint(c2st(exact_samples, npe_samples, seed=4))",
+    "source": "posteriorcheck/README.md"
+  },
+  "api": {
+    "source": "posteriorcheck/src (parsed with ast)",
+    "modules": [
+      {
+        "module": "posteriorcheck.config",
+        "file": "posteriorcheck/src/posteriorcheck/config.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "library_versions",
+            "signature": "library_versions() -> dict[str, str]",
+            "docstring": "Record runtime versions relevant to reproducibility.",
+            "needs_npe": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "LinearGaussianConfig",
+            "signature": "LinearGaussianConfig()",
+            "docstring": "Configuration for the linear-Gaussian SED simulator.\n\nDefaults match src/model.py exactly.",
+            "needs_npe": false,
+            "methods": []
+          },
+          {
+            "name": "NonlinearSEDConfig",
+            "signature": "NonlinearSEDConfig()",
+            "docstring": "Configuration for the nonlinear log-flux SED simulator.\n\nDefaults match src/model.py exactly. Noise is added in log10-flux (dex) space.",
+            "needs_npe": false,
+            "methods": []
+          },
+          {
+            "name": "NPETrainConfig",
+            "signature": "NPETrainConfig()",
+            "docstring": "NPE configuration; all stochastic fields are explicit and defaulted.\n\nSeeds are never required inputs. Defaults are taken from the repo scripts:\n  * torch seed = 123 (the phase2 evaluation rng seed; scripts set no torch seed)\n  * phase2/phase3 data convention: theta_seed=2000+n_sim, x_seed=3000+n_sim\n  * phase4 data convention: one shared generator, shared_data_seed=101\nProviding any data seed selects that convention; otherwise `seed_scheme`\nselects it. Every dumped config therefore contains all resolved seeds and is\ncopied into every result.",
+            "needs_npe": false,
+            "methods": [
+              {
+                "name": "model_post_init",
+                "signature": "model_post_init(self, __context: Any) -> None",
+                "docstring": "",
+                "needs_npe": false
+              }
+            ]
+          },
+          {
+            "name": "C2STConfig",
+            "signature": "C2STConfig()",
+            "docstring": "",
+            "needs_npe": false,
+            "methods": []
+          },
+          {
+            "name": "CoverageConfig",
+            "signature": "CoverageConfig()",
+            "docstring": "",
+            "needs_npe": false,
+            "methods": []
+          },
+          {
+            "name": "ExperimentResult",
+            "signature": "ExperimentResult()",
+            "docstring": "Serializable experiment result.",
+            "needs_npe": false,
+            "methods": []
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.simulators",
+        "file": "posteriorcheck/src/posteriorcheck/simulators/base.py",
+        "needs_npe": false,
+        "functions": [],
+        "classes": [
+          {
+            "name": "Simulator",
+            "signature": "Simulator()",
+            "docstring": "Abstract simulator with a Gaussian prior and stochastic observations.",
+            "needs_npe": false,
+            "methods": [
+              {
+                "name": "param_dim",
+                "signature": "param_dim(self) -> int",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "obs_dim",
+                "signature": "obs_dim(self) -> int",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "prior_mean",
+                "signature": "prior_mean(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "prior_cov",
+                "signature": "prior_cov(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "has_exact_posterior",
+                "signature": "has_exact_posterior(self) -> bool",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "sample_prior",
+                "signature": "sample_prior(self, n: int, rng: np.random.Generator) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "simulate",
+                "signature": "simulate(self, theta: np.ndarray, rng: np.random.Generator, noise_kind: str = 'gaussian', noise_scale: float = 1.0) -> np.ndarray",
+                "docstring": "Simulate observations for theta.\n\nParameters\n----------\ntheta: array shape (n, param_dim) or (param_dim,)\nrng: numpy Generator (explicit; no global state)\nnoise_kind: simulator-specific noise family\nnoise_scale: multiplicative scale on the simulator's canonical noise\n    (e.g. 2.0 means true noise is twice the assumed/training noise).",
+                "needs_npe": false
+              },
+              {
+                "name": "to_dict",
+                "signature": "to_dict(self) -> dict[str, Any]",
+                "docstring": "",
+                "needs_npe": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.simulators",
+        "file": "posteriorcheck/src/posteriorcheck/simulators/linear_gaussian.py",
+        "needs_npe": false,
+        "functions": [],
+        "classes": [
+          {
+            "name": "LinearGaussianSED",
+            "signature": "LinearGaussianSED__init__(self, band_subset: int | None = None)",
+            "docstring": "Linear-Gaussian SED simulator with exact posterior available.",
+            "needs_npe": false,
+            "methods": [
+              {
+                "name": "prior_mean",
+                "signature": "prior_mean(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "prior_cov",
+                "signature": "prior_cov(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "has_exact_posterior",
+                "signature": "has_exact_posterior(self) -> bool",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "simulate",
+                "signature": "simulate(self, theta: np.ndarray, rng: np.random.Generator, noise_kind: str = 'gaussian', noise_scale: float = 1.0) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "to_dict",
+                "signature": "to_dict(self) -> dict",
+                "docstring": "",
+                "needs_npe": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.simulators",
+        "file": "posteriorcheck/src/posteriorcheck/simulators/nonlinear_sed.py",
+        "needs_npe": false,
+        "functions": [],
+        "classes": [
+          {
+            "name": "NonlinearSED",
+            "signature": "NonlinearSED__init__(self, noise_scale: float = 1.0, noise_kind: str = 'gaussian')",
+            "docstring": "Nonlinear log-flux SED simulator (no exact posterior).",
+            "needs_npe": false,
+            "methods": [
+              {
+                "name": "prior_mean",
+                "signature": "prior_mean(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "prior_cov",
+                "signature": "prior_cov(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "has_exact_posterior",
+                "signature": "has_exact_posterior(self) -> bool",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "flux_mean",
+                "signature": "flux_mean(self, theta: np.ndarray) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "mean_logx",
+                "signature": "mean_logx(self, theta: np.ndarray) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "simulate",
+                "signature": "simulate(self, theta: np.ndarray, rng: np.random.Generator, noise_kind: str | None = None, noise_scale: float | None = None) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "log_prior",
+                "signature": "log_prior(self, theta: np.ndarray) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "log_likelihood",
+                "signature": "log_likelihood(self, theta: np.ndarray, x_obs: np.ndarray, noise_scale: float | None = None) -> np.ndarray",
+                "docstring": "Gaussian log-likelihood in log-flux space (canonical).",
+                "needs_npe": false
+              },
+              {
+                "name": "to_dict",
+                "signature": "to_dict(self) -> dict",
+                "docstring": "",
+                "needs_npe": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.reference",
+        "file": "posteriorcheck/src/posteriorcheck/reference/exact_gaussian.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "exact_posterior",
+            "signature": "exact_posterior(sim: LinearGaussianSED, x_obs: np.ndarray) -> tuple[np.ndarray, np.ndarray]",
+            "docstring": "Return (m_post, S_post) for one observation.",
+            "needs_npe": false
+          },
+          {
+            "name": "exact_posterior_log_prob",
+            "signature": "exact_posterior_log_prob(sim: LinearGaussianSED, theta: np.ndarray, x_obs: np.ndarray) -> np.ndarray",
+            "docstring": "Log N(theta | m_post, S_post) for one observation.",
+            "needs_npe": false
+          },
+          {
+            "name": "sample_exact_posterior",
+            "signature": "sample_exact_posterior(sim: LinearGaussianSED, x_obs: np.ndarray, n: int, rng: np.random.Generator) -> np.ndarray",
+            "docstring": "",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.reference",
+        "file": "posteriorcheck/src/posteriorcheck/reference/grid.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "make_uniform_grid",
+            "signature": "make_uniform_grid(center: np.ndarray, half_width: np.ndarray, n_per_dim: int) -> tuple[np.ndarray, float]",
+            "docstring": "Uniform d-dimensional grid centred at `center` with +/- half_width.",
+            "needs_npe": false
+          },
+          {
+            "name": "discrete_kl",
+            "signature": "discrete_kl(logp_p: np.ndarray, logp_q: np.ndarray) -> float",
+            "docstring": "KL(P || Q) in nats for normalized discrete distributions given as log-probs.",
+            "needs_npe": false
+          },
+          {
+            "name": "grid_from_density_fn",
+            "signature": "grid_from_density_fn(log_density_fn, center: np.ndarray, half_width: np.ndarray, n_per_dim: int) -> GridReference",
+            "docstring": "",
+            "needs_npe": false
+          }
+        ],
+        "classes": [
+          {
+            "name": "GridReference",
+            "signature": "GridReference()",
+            "docstring": "A uniform grid over theta with normalized cell probabilities.",
+            "needs_npe": false,
+            "methods": [
+              {
+                "name": "p_cell",
+                "signature": "p_cell(self) -> np.ndarray",
+                "docstring": "",
+                "needs_npe": false
+              },
+              {
+                "name": "from_log_density",
+                "signature": "from_log_density(cls, theta: np.ndarray, log_density: np.ndarray, cell_volume: float) -> 'GridReference'",
+                "docstring": "",
+                "needs_npe": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/c2st.py",
+        "needs_npe": true,
+        "functions": [
+          {
+            "name": "c2st",
+            "signature": "c2st(samples_p: np.ndarray, samples_q: np.ndarray, seed: int = 0) -> float",
+            "docstring": "Return classifier accuracy; 0.5 means indistinguishable.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/compare.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "gaussian_kl",
+            "signature": "gaussian_kl(mu_p: np.ndarray, cov_p: np.ndarray, mu_q: np.ndarray, cov_q: np.ndarray) -> float",
+            "docstring": "KL(N(mu_p, cov_p) || N(mu_q, cov_q)) in nats, as in phase2_train_eval.py.",
+            "needs_npe": false
+          },
+          {
+            "name": "compare_npe_to_exact",
+            "signature": "compare_npe_to_exact(sim: LinearGaussianSED, posterior, x_obs: np.ndarray, rng: np.random.Generator, n_samples: int = 2000, sample_seed: int = 0, c2st_seed: int | None = None) -> dict",
+            "docstring": "Compare NPE and exact posterior for one observation.\n\nAll stochastic inputs are explicit: `rng` supplies the exact-posterior draws\n(and, by default, the C2ST seed), while `sample_seed` controls NPE sampling.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/coverage.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "marginal_coverage",
+            "signature": "marginal_coverage(theta_true: np.ndarray, samples: np.ndarray, levels: tuple[float, ...] = (0.68, 0.95)) -> dict[str, np.ndarray | float]",
+            "docstring": "Compute marginal central-interval coverage.\n\nParameters\n----------\ntheta_true: (n, d) true parameters.\nsamples: (n, s, d) posterior samples per observation.\nlevels: central credible interval levels.\n\nReturns\n-------\ndict with per-dimension and mean coverage for each level.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/information.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "gaussian_entropy",
+            "signature": "gaussian_entropy(cov: np.ndarray) -> float",
+            "docstring": "",
+            "needs_npe": false
+          },
+          {
+            "name": "closed_form_mi_linear_gaussian",
+            "signature": "closed_form_mi_linear_gaussian(sim: LinearGaussianSED) -> float",
+            "docstring": "Closed-form I(theta;x) in nats for linear-Gaussian simulator.",
+            "needs_npe": false
+          },
+          {
+            "name": "closed_form_mi_by_band_count",
+            "signature": "closed_form_mi_by_band_count(sim_full: LinearGaussianSED) -> list[float]",
+            "docstring": "MI for first k bands, k=1..n_bands (as in phase3_calibration_info.py).",
+            "needs_npe": false
+          },
+          {
+            "name": "knn_entropy",
+            "signature": "knn_entropy(samples: np.ndarray, k: int = 5) -> float",
+            "docstring": "kNN entropy diagnostic (nats), reproducing scripts/phase3_calibration_info.py.\n\nThis is the repo's Kozachenko-Leonenko-style estimator, copied verbatim so\nhistorical numbers can be reproduced. It is DIAGNOSTIC ONLY: it produced a\nnegative information estimate in Phase 3 and is not used for reported MI.",
+            "needs_npe": false
+          },
+          {
+            "name": "gaussian_mi_from_samples",
+            "signature": "gaussian_mi_from_samples(prior_cov: np.ndarray, posterior_samples: list[np.ndarray] | np.ndarray) -> dict[str, float]",
+            "docstring": "Estimate MI as prior entropy minus mean Gaussian posterior entropy.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/sbc.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "sbc_ranks",
+            "signature": "sbc_ranks(theta_true: np.ndarray, samples: np.ndarray) -> np.ndarray",
+            "docstring": "Fractional rank of true value among posterior samples.\n\nFor each dimension, rank = mean(samples < theta_true). Under perfect\ncalibration this is approximately Uniform(0,1).\n\nParameters\n----------\ntheta_true: (n, d)\nsamples: (n, s, d)\n\nReturns\n-------\nranks: (n, d)",
+            "needs_npe": false
+          },
+          {
+            "name": "sbc_rank_mean",
+            "signature": "sbc_rank_mean(theta_true: np.ndarray, samples: np.ndarray) -> np.ndarray",
+            "docstring": "Per-dimension mean rank (should be ~0.5).",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.diagnostics",
+        "file": "posteriorcheck/src/posteriorcheck/diagnostics/whitened.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "whitened_residuals",
+            "signature": "whitened_residuals(sim: LinearGaussianSED, theta: np.ndarray, x: np.ndarray) -> dict",
+            "docstring": "",
+            "needs_npe": false
+          },
+          {
+            "name": "posterior_consistency",
+            "signature": "posterior_consistency(sim: LinearGaussianSED, theta: np.ndarray, x: np.ndarray, rng: np.random.Generator, n_subset: int | None = None) -> dict",
+            "docstring": "Posterior-z check and sensitivity perturbation.\n\nSensitivity check shifts posterior mean by delta_mu=[0,0.5,0.5] (dust, age),\nabout one posterior std in the degenerate direction, and should reduce coverage.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.inference",
+        "file": "posteriorcheck/src/posteriorcheck/inference/npe.py",
+        "needs_npe": true,
+        "functions": [
+          {
+            "name": "build_sbi_prior",
+            "signature": "build_sbi_prior(prior_mean: np.ndarray, prior_cov: np.ndarray)",
+            "docstring": "Build the sbi prior from numpy moments.\n\nThis is the ONLY place in the library where simulation moments cross into\ntorch. It reproduces scripts/phase2_train_eval.py and phase3/phase4 exactly:\n    sbi_utils.process_prior(\n        MultivariateNormal(loc=torch.tensor(mu, float32),\n                           covariance_matrix=torch.tensor(cov, float32))\n    )[0]",
+            "needs_npe": true
+          },
+          {
+            "name": "simulate_training_data",
+            "signature": "simulate_training_data(sim: Simulator, config: NPETrainConfig) -> tuple[np.ndarray, np.ndarray]",
+            "docstring": "Generate (theta, x) using the repo's exact seed conventions.\n\n- (theta_seed, x_seed): two independent generators, as in Phase 2/3.\n- shared_data_seed: one generator used for theta then x, as in Phase 4.",
+            "needs_npe": false
+          },
+          {
+            "name": "train_npe",
+            "signature": "train_npe(sim: Simulator, config: NPETrainConfig, theta: np.ndarray | None = None, x: np.ndarray | None = None) -> NPETrainResult",
+            "docstring": "Train an sbi NPE posterior and return it with a JSON-serializable record.\n\n`config.seed` controls torch/numpy global-seeding for reproducibility of the\ntraining run. Data are generated from the config's explicit data seeds unless\narrays are supplied.",
+            "needs_npe": true
+          },
+          {
+            "name": "sample_npe",
+            "signature": "sample_npe(posterior, x_obs: np.ndarray, n: int, seed: int) -> np.ndarray",
+            "docstring": "Draw `n` posterior samples for one observation with an explicit seed.",
+            "needs_npe": true
+          },
+          {
+            "name": "npe_log_prob",
+            "signature": "npe_log_prob(posterior, theta: np.ndarray, x_obs: np.ndarray, batch_size: int = 5000) -> np.ndarray",
+            "docstring": "NPE log density at grid points, reproducing phase4_density_and_misspec.py.",
+            "needs_npe": true
+          }
+        ],
+        "classes": [
+          {
+            "name": "NPETrainResult",
+            "signature": "NPETrainResult()",
+            "docstring": "Opaque trained posterior plus a fully serializable record.",
+            "needs_npe": false,
+            "methods": []
+          }
+        ]
+      },
+      {
+        "module": "posteriorcheck.experiments",
+        "file": "posteriorcheck/src/posteriorcheck/experiments/kl_seed_study.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "run_kl_seed_study",
+            "signature": "run_kl_seed_study(n_sim: int, seeds: Sequence[int], n_kl: int = 20, n_post_kl: int = 2000, grid_n: int = 31, data_seed: int = 101) -> dict",
+            "docstring": "Return a JSON-serializable report; no assertions on KL magnitudes.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.experiments",
+        "file": "posteriorcheck/src/posteriorcheck/experiments/kl_vs_nsim.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "seed_variance_report",
+            "signature": "seed_variance_report() -> dict",
+            "docstring": "The completed 10-seed study, with values reused from the run log.",
+            "needs_npe": false
+          },
+          {
+            "name": "kl_vs_nsim_report",
+            "signature": "kl_vs_nsim_report() -> dict",
+            "docstring": "Train each planned config once; report KL and SBC coverage, no assertions.",
+            "needs_npe": false
+          },
+          {
+            "name": "full_regression_report",
+            "signature": "full_regression_report() -> dict",
+            "docstring": "Expected-vs-reproduced table from the completed runs (no new training).",
+            "needs_npe": false
+          },
+          {
+            "name": "main",
+            "signature": "main() -> None",
+            "docstring": "",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.experiments",
+        "file": "posteriorcheck/src/posteriorcheck/experiments/misspecification.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "case_x_seed",
+            "signature": "case_x_seed(name: str) -> int",
+            "docstring": "Seed for a case's test observations: 500 + sum(ord(c) for c in name).",
+            "needs_npe": false
+          },
+          {
+            "name": "run_misspecification",
+            "signature": "run_misspecification(posterior, theta_test: np.ndarray, n_post: int = 1000, sample_seed_base: int = 70000) -> dict[str, dict]",
+            "docstring": "Compute NPE-only coverage/ranks for each noise case.\n\n`posterior` must be trained on matched Gaussian noise_scale=1.0. Each case\nsimulates its own x_test with the case's exact seed, then draws NPE samples\nper observation using deterministic, explicit per-observation seeds.",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.experiments",
+        "file": "posteriorcheck/src/posteriorcheck/experiments/presets.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "preset_configs",
+            "signature": "preset_configs(mode: Literal['quick', 'full'] = 'full') -> dict",
+            "docstring": "Return all budgets/seeds for `mode` (quick = SBI_SED_QUICK=1).",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
+      },
+      {
+        "module": "posteriorcheck.experiments",
+        "file": "posteriorcheck/src/posteriorcheck/experiments/runner.py",
+        "needs_npe": false,
+        "functions": [
+          {
+            "name": "make_result",
+            "signature": "make_result(name: str, config: dict[str, Any], metrics: dict[str, Any], seed: int | None = None, notes: list[str] | None = None, versions: dict[str, str] | None = None) -> ExperimentResult",
+            "docstring": "Attach seed, config, versions and timestamp to a metrics dict.",
+            "needs_npe": false
+          },
+          {
+            "name": "save_result",
+            "signature": "save_result(result: ExperimentResult, path: str | Path) -> Path",
+            "docstring": "",
+            "needs_npe": false
+          }
+        ],
+        "classes": []
       }
     ]
   }
