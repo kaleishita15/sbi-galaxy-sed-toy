@@ -9,6 +9,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, "");
   <ul>
     {data.limitations.map((line) => <li>{line}</li>)}
   </ul>
+  <p>These findings concern the sbi 0.28 NPE setup studied here and are not general claims about sbi.</p>
   <p>See <a href={base + "/unresolved/"}>What is unresolved</a> for the training-budget comparison, and <a href={base + "/reproduce/"}>Reproducibility</a> for expected-versus-reproduced checks and run instructions.</p>
   <p>Repository: <a href={data.meta.repo_url}>{data.meta.repo_url}</a>. License: <a href={base + "/LICENSE"}>MIT</a>.</p>
 </Layout>

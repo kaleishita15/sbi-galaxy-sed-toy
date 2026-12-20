@@ -89,7 +89,7 @@ def read_readme():
     ).split(".", 1)[0].removeprefix("This is ").strip()
     causes_sentence = text.split("Possible causes include ", 1)[1].split(". A long ", 1)[0]
     causes = [c.strip().rstrip(".").removeprefix("and ") for c in causes_sentence.split(", ")]
-    next_check = "A long " + text.split("Possible causes include ", 1)[1].split(". A long ", 1)[1].strip().rstrip(".")
+    next_check = "A long " + text.split("Possible causes include ", 1)[1].split(". A long ", 1)[1].split("\n## ", 1)[0].strip().rstrip(".")
     repro = text.split("## Reproduce", 1)[1].split("```bash", 1)[1].split("```", 1)[0].strip().splitlines()
     limitations = [
         line[2:].strip()
@@ -206,6 +206,102 @@ def parse_citation():
         "bibtex": "\n".join(bib),
         "source": "CITATION.cff",
     }
+
+
+def _cff_scalar(value):
+    """Strip the simple quotes used in our CITATION.cff subset."""
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+        return value[1:-1]
+    return value
+
+
+def parse_citation_references():
+    """Parse the CFF 1.2.0 `references:` list with stdlib only.
+
+    Only the small, explicit subset written in CITATION.cff is supported;
+    nothing is fetched and no reference metadata is retyped in the site.
+    """
+    lines = CITATION.read_text().splitlines()
+    try:
+        start = next(i for i, line in enumerate(lines) if line.strip() == "references:")
+    except StopIteration as exc:
+        raise KeyError("CITATION.cff: missing references") from exc
+
+    numeric = {"year", "volume", "issue", "number"}
+    refs: list[dict] = []
+    current: dict | None = None
+    author: dict | None = None
+    for raw in lines[start + 1:]:
+        if not raw.strip() or raw.lstrip().startswith("#"):
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        stripped = raw.strip()
+        if indent == 0:
+            break
+        if indent == 2 and stripped.startswith("- "):
+            current = {
+                "type": None,
+                "authors": [],
+                "title": None,
+                "journal": None,
+                "year": None,
+                "volume": None,
+                "issue": None,
+                "number": None,
+                "doi": None,
+                "url": None,
+                "notes": None,
+            }
+            refs.append(current)
+            author = None
+            item = stripped[2:]
+            if ":" in item:
+                key, _, value = item.partition(":")
+                current[key.strip()] = _cff_scalar(value) or None
+            continue
+        if current is None:
+            continue
+        if indent == 4 and ":" in stripped:
+            author = None
+            key, _, value = stripped.partition(":")
+            key = key.strip()
+            value = _cff_scalar(value)
+            if key == "authors":
+                if value:
+                    raise ValueError("CITATION.cff: authors must be a list")
+                continue
+            if key in numeric and value.isdigit():
+                current[key] = int(value)
+            elif value:
+                current[key] = value
+            continue
+        if indent == 6 and stripped.startswith("- "):
+            author = {}
+            current["authors"].append(author)
+            item = stripped[2:]
+            if ":" in item:
+                key, _, value = item.partition(":")
+                author[key.strip()] = _cff_scalar(value)
+            continue
+        if indent >= 8 and author is not None and ":" in stripped:
+            key, _, value = stripped.partition(":")
+            author[key.strip()] = _cff_scalar(value)
+
+    if len(refs) != 6:
+        raise ValueError(f"CITATION.cff: expected 6 references, found {len(refs)}")
+    for ref in refs:
+        if not ref.get("type") or not ref.get("title") or not ref["authors"]:
+            raise ValueError("CITATION.cff: incomplete reference entry")
+        names = []
+        for item in ref["authors"]:
+            given = item.get("given-names", "")
+            family = item.get("family-names", "")
+            names.append(f"{given} {family}".strip() or item.get("name", ""))
+        if not all(names):
+            raise ValueError("CITATION.cff: reference author without a name")
+        ref["authors"] = names
+    return refs
 
 
 def read_package_version():
@@ -428,7 +524,7 @@ def sync_writeup_route():
 def validate_pages(writeup_exists):
     required = [
         "index", "phase1", "phase2", "phase3", "phase4", "audit", "unresolved",
-        "widget", "reproduce", "limitations", "install", "quickstart", "api", "cite",
+        "widget", "reproduce", "limitations", "install", "quickstart", "api", "cite", "references",
     ]
     if writeup_exists:
         required.append("writeup")
@@ -736,6 +832,7 @@ def main():
     }
 
     citation = parse_citation()
+    citation["references"] = parse_citation_references()
     package = read_pyproject_meta()
     package["repo_url"] = data["meta"]["repo_url"]
     data["package"] = package

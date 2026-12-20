@@ -105,6 +105,19 @@ print(c2st(exact_samples, npe_samples, seed=4))
 
 Concept DOI (all versions): [10.5281/zenodo.25440893](https://doi.org/10.5281/zenodo.25440893). See `CITATION.cff`.
 
+## References and acknowledgements
+
+The optional NPE wrapper uses sbi (Apache-2.0) as a dependency; sbi is not bundled or modified. The study used sbi 0.28.0. If you use sbi, please also cite the sbi paper(s) and the algorithm papers it asks for.
+
+1. Boelts, Deistler, Gloeckler, Álvaro Tejero-Cantero, Lueckmann, Moss, Steinbach, Moreau, Muratore, Linhart, Durkan, Vetter, Miller, Herold, Ziaeemehr, Pals, Gruner, Bischoff, Krouglova, Gao, Lappalainen, Bálint Mucsányi, Pei, Schulz, Stefanidi, Rodrigues, Cornelius Schröder, Abu Zaid, Beck, Kapoor, Greenberg, Pedro J. Gonçalves, Macke. “sbi reloaded: a toolkit for simulation-based inference workflows”. Journal of Open Source Software, 2025, volume 10, issue 108, article 7754. DOI [10.21105/joss.07754](https://doi.org/10.21105/joss.07754). URL https://doi.org/10.21105/joss.07754
+2. Tejero-Cantero, Boelts, Deistler, Lueckmann, Durkan, Goncalves, Greenberg, Macke. “sbi: A toolkit for simulation-based inference”. Journal of Open Source Software, 2020, volume 5, issue 52, article 2505. DOI [10.21105/joss.02505](https://doi.org/10.21105/joss.02505).
+3. Papamakarios, G. and Murray, I. “Fast epsilon-free Inference of Simulation Models with Bayesian Conditional Density Estimation”. NeurIPS 2016. UNVERIFIED for pages/URL.
+4. Papamakarios, G., Pavlakou, T., Murray, I. “Masked Autoregressive Flow for Density Estimation”. NeurIPS 2017. arXiv:1705.07057. UNVERIFIED.
+5. Lopez-Paz, D. and Oquab, M. “Revisiting Classifier Two-Sample Tests”. ICLR 2017. arXiv:1610.06545. UNVERIFIED.
+6. Deistler, Boelts, Steinbach, Moss, Moreau, Gloeckler, et al. “Simulation-based inference: A practical guide”. arXiv:2508.12939, 2025.
+
+The machine-readable source of truth for these references is the repository-level `CITATION.cff`.
+
 ## License
 
 MIT. See [LICENSE](https://github.com/kaleishita15/sbi-galaxy-sed-toy/blob/main/posteriorcheck/LICENSE).

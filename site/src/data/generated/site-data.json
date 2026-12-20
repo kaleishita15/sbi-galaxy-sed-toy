@@ -1,6 +1,6 @@
 {
   "meta": {
-    "generated_utc": "2026-12-20T15:04:33.075914+00:00",
+    "generated_utc": "2026-12-20T15:25:36.922500+00:00",
     "sources": [
       "results/phase1_validation.json",
       "results/phase2_summary.json",
@@ -391,7 +391,7 @@
       "a narrow degenerate direction that is hard to resolve",
       "finite grid resolution"
     ],
-    "next_check": "A long MCMC/dynesty reference is the natural next check.\n- Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.\n- Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.\n- Not peer reviewed.\n\n## Reproduce\n\n```bash\npip install -r requirements.txt\nbash run_all.sh          # full run: CPU-only, roughly 45\u201360 minutes\nbash run_all.sh --quick  # reduced run for a quick check, roughly 5\u20138 minutes\n```\n\nData and simulation seeds are fixed; the `posteriorcheck` library also sets and records every training seed. NPE-dependent numbers reproduce within sampling tolerance, not exactly. Outputs go to `results/` and `figures/`. The quick run writes `*_quick` files and does not overwrite the headline results.\n\n## Repository layout\n\n```text\nsbi_sed_toy/\n\u251c\u2500\u2500 README.md\n\u251c\u2500\u2500 requirements.txt\n\u251c\u2500\u2500 LICENSE\n\u251c\u2500\u2500 .gitignore\n\u251c\u2500\u2500 run_all.sh\n\u251c\u2500\u2500 src/model.py                 # linear and nonlinear simulators\n\u251c\u2500\u2500 scripts/                     # phase scripts, audit and density-KL checks\n\u251c\u2500\u2500 results/                     # small summary JSONs only\n\u2514\u2500\u2500 figures/                     # plots referenced above\n```\n\n## Background and references\n\n- Cranmer, Brehmer & Louppe (2020), *The frontier of simulation-based inference*, PNAS 117, 30055\u201330062.\n- Conroy (2013), *Modeling the Panchromatic Spectral Energy Distributions of Galaxies*, ARA&A 51, 393.\n- Tejero-Cantero et al. (2020), *sbi: A toolkit for simulation-based inference*, JOSS 5(52), 2505.\n\n## Author and license\n\nIshita Kale \u00b7 MIT License (see `LICENSE`)",
+    "next_check": "A long MCMC/dynesty reference is the natural next check.\n- Gaussian-entropy agreement is model-specific; kNN entropy failed in this setting.\n- Early Phase 4 C2ST/coverage values were reference artifacts and are excluded.\n- Not peer reviewed",
     "seed_study_file": "results/seed_variance_kl.json",
     "seed_study_seeds": [
       101,
@@ -703,7 +703,148 @@
     ],
     "text": "Ishita Kale (2026). posteriorcheck: calibration and reference-posterior checks for simulation-based inference (Version 0.1.0). https://kaleishita15.github.io/sbi-galaxy-sed-toy/ https://doi.org/10.5281/zenodo.25440893",
     "bibtex": "@software{posteriorcheck,\n  title = {posteriorcheck: calibration and reference-posterior checks for simulation-based inference},\n  author = {Ishita Kale},\n  version = {0.1.0},\n  url = {https://kaleishita15.github.io/sbi-galaxy-sed-toy/},\n  doi = {10.5281/zenodo.25440893},\n  date = {2026-12-20},\n  license = {MIT},\n}",
-    "source": "CITATION.cff"
+    "source": "CITATION.cff",
+    "references": [
+      {
+        "type": "article",
+        "authors": [
+          "Boelts",
+          "Deistler",
+          "Gloeckler",
+          "\u00c1lvaro Tejero-Cantero",
+          "Lueckmann",
+          "Moss",
+          "Steinbach",
+          "Moreau",
+          "Muratore",
+          "Linhart",
+          "Durkan",
+          "Vetter",
+          "Miller",
+          "Herold",
+          "Ziaeemehr",
+          "Pals",
+          "Gruner",
+          "Bischoff",
+          "Krouglova",
+          "Gao",
+          "Lappalainen",
+          "B\u00e1lint Mucs\u00e1nyi",
+          "Pei",
+          "Schulz",
+          "Stefanidi",
+          "Rodrigues",
+          "Cornelius Schr\u00f6der",
+          "Abu Zaid",
+          "Beck",
+          "Kapoor",
+          "Greenberg",
+          "Pedro J. Gon\u00e7alves",
+          "Macke"
+        ],
+        "title": "sbi reloaded: a toolkit for simulation-based inference workflows",
+        "journal": "Journal of Open Source Software",
+        "year": 2025,
+        "volume": 10,
+        "issue": 108,
+        "number": 7754,
+        "doi": "10.21105/joss.07754",
+        "url": "https://doi.org/10.21105/joss.07754",
+        "notes": null
+      },
+      {
+        "type": "article",
+        "authors": [
+          "Tejero-Cantero",
+          "Boelts",
+          "Deistler",
+          "Lueckmann",
+          "Durkan",
+          "Goncalves",
+          "Greenberg",
+          "Macke"
+        ],
+        "title": "sbi: A toolkit for simulation-based inference",
+        "journal": "Journal of Open Source Software",
+        "year": 2020,
+        "volume": 5,
+        "issue": 52,
+        "number": 2505,
+        "doi": "10.21105/joss.02505",
+        "url": "https://doi.org/10.21105/joss.02505",
+        "notes": null
+      },
+      {
+        "type": "generic",
+        "authors": [
+          "G. Papamakarios",
+          "I. Murray"
+        ],
+        "title": "Fast epsilon-free Inference of Simulation Models with Bayesian Conditional Density Estimation",
+        "journal": null,
+        "year": 2016,
+        "volume": null,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": null,
+        "notes": "NeurIPS 2016. UNVERIFIED for pages/URL."
+      },
+      {
+        "type": "generic",
+        "authors": [
+          "G. Papamakarios",
+          "T. Pavlakou",
+          "I. Murray"
+        ],
+        "title": "Masked Autoregressive Flow for Density Estimation",
+        "journal": null,
+        "year": 2017,
+        "volume": null,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": "https://arxiv.org/abs/1705.07057",
+        "notes": "NeurIPS 2017. arXiv:1705.07057. UNVERIFIED."
+      },
+      {
+        "type": "generic",
+        "authors": [
+          "D. Lopez-Paz",
+          "M. Oquab"
+        ],
+        "title": "Revisiting Classifier Two-Sample Tests",
+        "journal": null,
+        "year": 2017,
+        "volume": null,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": "https://arxiv.org/abs/1610.06545",
+        "notes": "ICLR 2017. arXiv:1610.06545. UNVERIFIED."
+      },
+      {
+        "type": "generic",
+        "authors": [
+          "Deistler",
+          "Boelts",
+          "Steinbach",
+          "Moss",
+          "Moreau",
+          "Gloeckler",
+          "et al."
+        ],
+        "title": "Simulation-based inference: A practical guide",
+        "journal": null,
+        "year": 2025,
+        "volume": null,
+        "issue": null,
+        "number": null,
+        "doi": null,
+        "url": "https://arxiv.org/abs/2508.12939",
+        "notes": "arXiv:2508.12939, 2025."
+      }
+    ]
   },
   "quickstart": {
     "core": "import numpy as np\n\nfrom posteriorcheck.diagnostics.coverage import marginal_coverage\nfrom posteriorcheck.diagnostics.whitened import posterior_consistency, whitened_residuals\nfrom posteriorcheck.reference.exact_gaussian import exact_posterior, sample_exact_posterior\nfrom posteriorcheck.simulators.linear_gaussian import LinearGaussianSED\n\nsim = LinearGaussianSED()\nrng = np.random.default_rng(0)\ntheta = sim.sample_prior(64, rng=rng)\nx = sim.simulate(theta, rng=np.random.default_rng(1))\n\n# Exact posterior for one observation.\nmu, cov = exact_posterior(sim, x[0])\nsamples = sample_exact_posterior(sim, x[0], n=2000, rng=np.random.default_rng(2))\nprint(mu.shape, cov.shape, samples.shape)  # (3,) (3, 3) (2000, 3)\n\n# Core diagnostics.\nwr = whitened_residuals(sim, theta, x)\npc = posterior_consistency(sim, theta, x, rng=np.random.default_rng(3), n_subset=32)\ncov_out = marginal_coverage(\n    theta[:8],\n    np.stack([\n        sample_exact_posterior(sim, x[i], n=500, rng=np.random.default_rng(100 + i))\n        for i in range(8)\n    ]),\n)\nprint(wr[\"overall_mean\"], pc[\"n_subset\"], cov_out[\"coverage_0_95_mean\"])",
