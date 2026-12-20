@@ -1,0 +1,46 @@
+---
+import Layout from "../components/Layout.astro";
+import data from "../data/generated/site-data.json";
+
+const refs = data.citation.references;
+const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+
+function authorList(names: string[]): string {
+  if (names.length === 1) return names[0];
+  if (names.length === 2) return `${names[0]} and ${names[1]}`;
+  return `${names.slice(0, -1).join(", ")}, and ${names[names.length - 1]}`;
+}
+---
+
+<Layout title="References" description="Software and algorithm references generated from CITATION.cff.">
+  <h1>References</h1>
+  <p class="banner">{data.home.banner}. Not peer reviewed.</p>
+  <p>
+    These entries are generated from the <code>references:</code> list in
+    <code>CITATION.cff</code>; they are not typed into the site source.
+  </p>
+
+  <ol class="references">
+    {refs.map((ref, index) => (
+      <li class="ref-item">
+        <h2>{index + 1}. {ref.title}</h2>
+        <p>{authorList(ref.authors)}</p>
+        <p class="muted">
+          {ref.journal && <span>{ref.journal}. </span>}
+          {ref.volume && <span>volume {ref.volume}. </span>}
+          {ref.issue && <span>issue {ref.issue}. </span>}
+          {ref.number && <span>article {ref.number}. </span>}
+          {ref.year && <span>{ref.year}.</span>}
+        </p>
+        {ref.notes && <p>{ref.notes}</p>}
+        <p>
+          {ref.doi && <a href={`https://doi.org/${ref.doi}`}>DOI {ref.doi}</a>}
+          {ref.doi && ref.url && <span> · </span>}
+          {ref.url && <a href={ref.url}>{ref.url}</a>}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <p>See also <a href={base + "/cite/"}>Cite posteriorcheck</a> and <a href={base + "/install/"}>Install</a>.</p>
+</Layout>

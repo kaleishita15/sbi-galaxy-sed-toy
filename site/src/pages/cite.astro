@@ -32,6 +32,7 @@ const c = data.citation;
     {c.url && <li><a href={c.url}>{c.url}</a></li>}
     {c.repository_code && <li><a href={c.repository_code}>{c.repository_code}</a></li>}
     {c.doi && <li>Zenodo concept DOI: <a href={`https://doi.org/${c.doi}`}>{c.doi}</a></li>}
+    <li><a href={import.meta.env.BASE_URL.replace(/\/$/, "") + "/references/"}>References and acknowledgements</a></li>
   </ul>
 
   <script>

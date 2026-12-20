@@ -11,7 +11,7 @@ const readRepo = (relative: string) => readFileSync(resolve(repoDir, relative), 
 
 const pageNames = [
   "index", "phase1", "phase2", "phase3", "phase4", "audit", "unresolved",
-  "widget", "reproduce", "limitations", "install", "quickstart", "api", "cite",
+  "widget", "reproduce", "limitations", "install", "quickstart", "api", "cite", "references",
 ];
 if (data.meta.writeup_exists) pageNames.push("writeup");
 
@@ -43,6 +43,26 @@ describe("generated package pages", () => {
     expect(page).toContain("c.doi");
     expect(page).toContain("c.bibtex");
     if (!doi) expect(page).not.toContain("10.5281");
+  });
+
+  it("lists all eight CITATION.cff references and the sbi reloaded DOI on /references/", () => {
+    const refs = data.citation.references;
+    const source = readRepo("CITATION.cff");
+    const page = read("src/pages/references.astro");
+    expect(refs).toHaveLength(8);
+    expect(page).toContain("data.citation.references");
+    expect(page).toContain("ref.doi");
+    expect(source).toContain("10.21105/joss.07754");
+    for (const ref of refs) {
+      expect(ref.title).toBeTruthy();
+      expect(source).toContain(ref.title);
+    }
+    const built = resolve(siteDir, "dist/references/index.html");
+    if (existsSync(built)) {
+      const html = readFileSync(built, "utf8");
+      for (const ref of refs) expect(html).toContain(ref.title);
+      expect(html).toContain("10.21105/joss.07754");
+    }
   });
 
   it("matches the version on /install/ to _version.py", () => {

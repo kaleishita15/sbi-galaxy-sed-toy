@@ -22,3 +22,137 @@ keywords:
   - toy models
   - synthetic data
 doi: 10.5281/zenodo.25440893
+references:
+  - type: article
+    authors:
+      - family-names: "Boelts"
+      - family-names: "Deistler"
+      - family-names: "Gloeckler"
+      - given-names: "Álvaro"
+        family-names: "Tejero-Cantero"
+      - family-names: "Lueckmann"
+      - family-names: "Moss"
+      - family-names: "Steinbach"
+      - family-names: "Moreau"
+      - family-names: "Muratore"
+      - family-names: "Linhart"
+      - family-names: "Durkan"
+      - family-names: "Vetter"
+      - family-names: "Miller"
+      - family-names: "Herold"
+      - family-names: "Ziaeemehr"
+      - family-names: "Pals"
+      - family-names: "Gruner"
+      - family-names: "Bischoff"
+      - family-names: "Krouglova"
+      - family-names: "Gao"
+      - family-names: "Lappalainen"
+      - given-names: "Bálint"
+        family-names: "Mucsányi"
+      - family-names: "Pei"
+      - family-names: "Schulz"
+      - family-names: "Stefanidi"
+      - family-names: "Rodrigues"
+      - given-names: "Cornelius"
+        family-names: "Schröder"
+      - family-names: "Abu Zaid"
+      - family-names: "Beck"
+      - family-names: "Kapoor"
+      - family-names: "Greenberg"
+      - given-names: "Pedro J."
+        family-names: "Gonçalves"
+      - family-names: "Macke"
+    title: "sbi reloaded: a toolkit for simulation-based inference workflows"
+    journal: "Journal of Open Source Software"
+    year: 2025
+    volume: 10
+    issue: 108
+    number: 7754
+    doi: 10.21105/joss.07754
+    url: https://doi.org/10.21105/joss.07754
+  - type: article
+    authors:
+      - family-names: "Tejero-Cantero"
+      - family-names: "Boelts"
+      - family-names: "Deistler"
+      - family-names: "Lueckmann"
+      - family-names: "Durkan"
+      - family-names: "Goncalves"
+      - family-names: "Greenberg"
+      - family-names: "Macke"
+    title: "sbi: A toolkit for simulation-based inference"
+    journal: "Journal of Open Source Software"
+    year: 2020
+    volume: 5
+    issue: 52
+    number: 2505
+    doi: 10.21105/joss.02505
+    url: https://doi.org/10.21105/joss.02505
+  - type: generic
+    authors:
+      - given-names: "G."
+        family-names: "Papamakarios"
+      - given-names: "I."
+        family-names: "Murray"
+    title: "Fast epsilon-free Inference of Simulation Models with Bayesian Conditional Density Estimation"
+    url: https://arxiv.org/abs/1605.06376
+    year: 2016
+    notes: "NeurIPS 2016. arXiv:1605.06376."
+  - type: generic
+    authors:
+      - given-names: "G."
+        family-names: "Papamakarios"
+      - given-names: "T."
+        family-names: "Pavlakou"
+      - given-names: "I."
+        family-names: "Murray"
+    title: "Masked Autoregressive Flow for Density Estimation"
+    year: 2017
+    url: https://arxiv.org/abs/1705.07057
+    notes: "arXiv:1705.07057, 2017."
+  - type: generic
+    authors:
+      - given-names: "D."
+        family-names: "Lopez-Paz"
+      - given-names: "M."
+        family-names: "Oquab"
+    title: "Revisiting Classifier Two-Sample Tests"
+    year: 2017
+    url: https://arxiv.org/abs/1610.06545
+    notes: "arXiv:1610.06545, 2016."
+  - type: generic
+    authors:
+      - family-names: "Deistler"
+      - family-names: "Boelts"
+      - family-names: "Steinbach"
+      - family-names: "Moss"
+      - family-names: "Moreau"
+      - family-names: "Gloeckler"
+      - name: "et al."
+    title: "Simulation-based inference: A practical guide"
+    year: 2025
+    url: https://arxiv.org/abs/2508.12939
+    notes: "arXiv:2508.12939, 2025."
+  - type: article
+    authors:
+      - family-names: "Cranmer"
+        given-names: "Kyle"
+      - family-names: "Brehmer"
+        given-names: "Johann"
+      - family-names: "Louppe"
+        given-names: "Gilles"
+    title: "The frontier of simulation-based inference"
+    journal: "Proceedings of the National Academy of Sciences"
+    volume: 117
+    start: 30055
+    end: 30062
+    year: 2020
+  - type: article
+    authors:
+      - family-names: "Conroy"
+        given-names: "Charlie"
+    title: "Modeling the Panchromatic Spectral Energy Distributions of Galaxies"
+    journal: "Annual Review of Astronomy and Astrophysics"
+    volume: 51
+    start: 393
+    year: 2013
