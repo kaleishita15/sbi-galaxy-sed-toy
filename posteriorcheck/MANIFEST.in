@@ -1,0 +1,8 @@
+prune tests
+prune results
+prune .venv
+prune dist
+prune build
+prune .pytest_cache
+global-exclude __pycache__ *.py[cod] *.db .DS_Store
+recursive-exclude tests *

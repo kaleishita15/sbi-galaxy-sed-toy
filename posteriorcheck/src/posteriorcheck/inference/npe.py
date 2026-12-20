@@ -25,6 +25,19 @@ class NPETrainResult:
     record: dict[str, Any]
 
 
+def _require_npe_extra():
+    try:
+        import torch  # noqa: F401
+
+        import sbi  # noqa: F401
+    except ModuleNotFoundError as e:
+        missing = e.name or "a required package"
+        raise ImportError(
+            f"posteriorcheck NPE functionality requires optional dependency {missing!r}. "
+            "Install with: pip install 'posteriorcheck[npe]'"
+        ) from e
+
+
 def build_sbi_prior(prior_mean: np.ndarray, prior_cov: np.ndarray):
     """Build the sbi prior from numpy moments.
 
@@ -35,9 +48,11 @@ def build_sbi_prior(prior_mean: np.ndarray, prior_cov: np.ndarray):
                                covariance_matrix=torch.tensor(cov, float32))
         )[0]
     """
+    _require_npe_extra()
     import torch
-    from sbi import utils as sbi_utils
     from torch.distributions import MultivariateNormal
+
+    from sbi import utils as sbi_utils
 
     return sbi_utils.process_prior(
         MultivariateNormal(

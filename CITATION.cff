@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using the metadata from this file."
+title: "posteriorcheck: calibration and reference-posterior checks for simulation-based inference"
+type: software
+authors:
+  - family-names: "Kale"
+    given-names: "Ishita"
+version: 0.1.0
+# date-released: "YYYY-MM-DD"  # Set to the actual release day before tagging/publishing.
+license: MIT
+repository-code: "https://github.com/kaleishita15/sbi-galaxy-sed-toy"
+url: "https://kaleishita15.github.io/sbi-galaxy-sed-toy/"
+abstract: >-
+  posteriorcheck provides calibration and reference-posterior checks for
+  simulation-based inference on toy models and synthetic data. It is research
+  code, not peer reviewed, and not a general-purpose SBI benchmarking framework.
+keywords:
+  - simulation-based inference
+  - neural posterior estimation
+  - calibration
+  - posterior diagnostics
+  - toy models
+  - synthetic data
+# doi: 10.5281/zenodo.TBD  # Add the Zenodo DOI after the first archived release.

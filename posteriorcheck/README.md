@@ -1,96 +1,110 @@
 # posteriorcheck
 
-Reusable, library-only diagnostics extracted from the `sbi-galaxy-sed-toy` study.
-It checks neural posterior estimators (NPE) against exact Gaussian posteriors or
-density-only grid references. No web/API/database code and no plotting in core.
+`posteriorcheck` provides small, explicit calibration and reference-posterior checks for simulation-based inference (SBI) toy models.
+
+> **Scope:** toy models and synthetic data only. This package and the accompanying results are research code, not peer reviewed, and not a general-purpose SBI benchmarking framework.
+
+## What it includes
+
+- Linear-Gaussian and nonlinear toy simulators with explicit seeds.
+- Exact Gaussian posterior reference for the linear-Gaussian model.
+- Density/grid reference utilities (discrete KL over grid cell probabilities; no C2ST against lattice samples).
+- Diagnostics: marginal coverage, SBC ranks, whitened residuals, posterior consistency checks, closed-form Gaussian information/MI.
+- Optional NPE wrapper (`posteriorcheck[npe]`) for training/sampling with `sbi`/PyTorch and C2ST comparisons.
+
+Results site: https://kaleishita15.github.io/sbi-galaxy-sed-toy/
+
+Repository: https://github.com/kaleishita15/sbi-galaxy-sed-toy
 
 ## Install
 
+Core (exact/reference/diagnostic path, no PyTorch/SBI required):
+
 ```bash
-pip install -e posteriorcheck
+pip install posteriorcheck
 ```
 
-Dev/test extras (`pytest>=8`, `threadpoolctl>=3`):
-`pip install -e "posteriorcheck[dev]"`. In an offline environment with setuptools
-already present, use `--no-build-isolation --no-deps`.
+NPE training/sampling + C2ST (optional):
 
-## Quickstart (CPU, ~40 s including a 10k-sim NPE training)
+```bash
+pip install "posteriorcheck[npe]"
+```
+
+Development:
+
+```bash
+pip install -e "posteriorcheck[dev,npe]"
+```
+
+## Quickstart (core, no NPE extra)
+
+This runs with core dependencies only (`numpy`, `scipy`, `pydantic`).
 
 ```python
 import numpy as np
-from posteriorcheck.config import NPETrainConfig
+
+from posteriorcheck.diagnostics.coverage import marginal_coverage
+from posteriorcheck.diagnostics.whitened import posterior_consistency, whitened_residuals
+from posteriorcheck.reference.exact_gaussian import exact_posterior, sample_exact_posterior
 from posteriorcheck.simulators.linear_gaussian import LinearGaussianSED
-from posteriorcheck.inference.npe import train_npe, sample_npe
-from posteriorcheck.reference.exact_gaussian import exact_posterior
-from posteriorcheck.diagnostics.c2st import c2st
 
 sim = LinearGaussianSED()
-cfg = NPETrainConfig(n_sim=10_000, seed=123, theta_seed=12_000, x_seed=13_000)
-posterior = train_npe(sim, cfg).posterior
-theta = sim.sample_prior(5, np.random.default_rng(999))
-x = sim.simulate(theta, np.random.default_rng(1000))
-s = sample_npe(posterior, x[0], 2000, seed=2)
+rng = np.random.default_rng(0)
+theta = sim.sample_prior(64, rng=rng)
+x = sim.simulate(theta, rng=np.random.default_rng(1))
+
+# Exact posterior for one observation.
 mu, cov = exact_posterior(sim, x[0])
-print("C2ST:", c2st(np.random.default_rng(3).multivariate_normal(mu, cov, 2000), s, seed=4))
+samples = sample_exact_posterior(sim, x[0], n=2000, rng=np.random.default_rng(2))
+print(mu.shape, cov.shape, samples.shape)  # (3,) (3, 3) (2000, 3)
+
+# Core diagnostics.
+wr = whitened_residuals(sim, theta, x)
+pc = posterior_consistency(sim, theta, x, rng=np.random.default_rng(3), n_subset=32)
+cov_out = marginal_coverage(
+    theta[:8],
+    np.stack([
+        sample_exact_posterior(sim, x[i], n=500, rng=np.random.default_rng(100 + i))
+        for i in range(8)
+    ]),
+)
+print(wr["overall_mean"], pc["n_subset"], cov_out["coverage_0_95_mean"])
 ```
 
-## Conventions
+## NPE example (optional extra)
 
-- Simulators are generic (`Simulator` interface); diagnostics consume samples,
-  ranks and log-probs, not simulator internals. The torch/numpy boundary lives
-  only in `inference/npe.py`.
-- Every stochastic call takes an explicit seed. Seeds are also explicit config
-  fields with repo-derived defaults (torch seed 123; data seeds `2000+n_sim` /
-  `3000+n_sim`, or shared seed 101 for Phase 4) and are never required inputs;
-  all resolved seeds are recorded in every config/result. Configs/results are
-  Pydantic v2 models and JSON-serializable, with metrics, seed(s), config,
-  versions (including BLAS via `threadpoolctl`) and a UTC timestamp.
-- The nonlinear simulator is the refined `src/model.py` convention: Gaussian or
-  standardized Student-t(ν=3) noise added in log-flux (`sigma_log`, dex) space.
-  "Underestimated noise" means train/assume `noise_scale=1.0`, test at `2.0`.
-- Grid references expose densities/normalized cell probabilities and **discrete
-  KL only**. C2ST against grid/lattice samples is intentionally unsupported:
-  the repo audit found lattice C2ST 0.981 / jittered 0.891 even when the grid
-  density was correct.
-- Information is reported in **nats**. The Gaussian-entropy agreement partly
-  reflects the Gaussian true posterior; kNN entropy is a flagged diagnostic.
+Requires `pip install "posteriorcheck[npe]"`.
 
-## Two distinct coverage experiments
+```python
+import numpy as np
 
-- `nonlinear_npe_sbc_truth`: 0.686 / 0.948 (`phase4_reference_audit.json`), a
-  reference-sampler audit on theta seed 404 / x seed 405.
-- `misspecification_matched_gaussian`: 0.710 / 0.948
-  (`phase4_refined_summary.json`), the matched-noise sanity bar on a different
-  test set (x seed `500 + sum(ord(c) for c in name)`).
+from posteriorcheck.config import NPETrainConfig
+from posteriorcheck.diagnostics.c2st import c2st
+from posteriorcheck.inference.npe import sample_npe, train_npe
+from posteriorcheck.reference.exact_gaussian import sample_exact_posterior
+from posteriorcheck.simulators.linear_gaussian import LinearGaussianSED
 
-They differ by test design/seed and purpose; do not merge them.
+sim = LinearGaussianSED()
+cfg = NPETrainConfig(n_sim=2000, seed=123, theta_seed=4000, x_seed=5000)
+result = train_npe(sim, cfg)
 
-## Tests
-
-```bash
-pytest posteriorcheck/tests -q                 # fast tier: no NPE training, <10 s
-pytest posteriorcheck/tests -q -m slow         # NPE regressions (minutes)
-pytest posteriorcheck/tests -q -m full         # 100k/1M C2ST + 10-seed KL study
+theta = sim.sample_prior(1, np.random.default_rng(999))
+x = sim.simulate(theta, np.random.default_rng(1000))
+npe_samples = sample_npe(result.posterior, x[0], 500, seed=2)
+exact_samples = sample_exact_posterior(sim, x[0], 500, np.random.default_rng(3))
+print(c2st(exact_samples, npe_samples, seed=4))
 ```
 
-`.github/workflows/fast-tests.yml` runs the fast tier on Python 3.11 and 3.12.
-`experiments.run_kl_seed_study(n_sim, seeds)` reports mean/std/min/max KL over
-retraining seeds at 31³ with no asserted target. At 1e5 sims over seeds
-101–110 it gave mean 0.2591, std 0.0408, min 0.2197, max 0.3419 nats. The 1e6
-variant is not run by default (10 retrainings × ~23 min); call the function with
-`n_sim=1_000_000` to run it.
+## Notes
 
-Fast tests include differential checks against the original `src/model.py`
-(identical seeds, tight tolerance on constants, simulated data, `S_post`,
-`m_post`) and exact deterministic reproduction of Phase 1 whitened stats and
-Phase 3 exact-posterior coverage. Statistical tolerances apply only to
-NPE-dependent results and are derived from binomial SE / C2ST test-set size in
-the test source. Slow runs log torch, sbi, numpy and BLAS versions.
+- Every stochastic API takes an explicit seed; configs/results record resolved seeds/config/versions.
+- Grid references are density/cell-probability objects; use discrete KL, not C2ST against lattice samples.
+- The API is not yet stable (`0.1.0`).
 
-`python -m posteriorcheck.experiments.kl_vs_nsim` writes machine-readable
-report-only outputs to `results/`: `seed_variance_kl.json`, `kl_vs_nsim.json`
-(KL and NPE-vs-truth coverage versus training budget) and `full_regression.json`
-(expected-vs-reproduced with tolerances and wall times). Each file records
-seed(s), config, library versions and a UTC timestamp; nothing is asserted.
+## Citing
 
-See `NOTES.md` for the source-file mapping and known limitations.
+DOI to be added after the first archived release; see `CITATION.cff`.
+
+## License
+
+MIT. See [LICENSE](https://github.com/kaleishita15/sbi-galaxy-sed-toy/blob/main/posteriorcheck/LICENSE).

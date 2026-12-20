@@ -13,14 +13,16 @@ import time
 
 import numpy as np
 import pytest
-
 from posteriorcheck.config import NPETrainConfig, library_versions
-from posteriorcheck.diagnostics.c2st import c2st
 from posteriorcheck.diagnostics.compare import compare_npe_to_exact
 from posteriorcheck.diagnostics.coverage import marginal_coverage
 from posteriorcheck.experiments.misspecification import run_misspecification
 from posteriorcheck.inference.npe import npe_log_prob, sample_npe, train_npe
-from posteriorcheck.reference.grid import GridReference, discrete_kl, grid_from_density_fn
+from posteriorcheck.reference.grid import (
+    GridReference,
+    discrete_kl,
+    grid_from_density_fn,
+)
 from posteriorcheck.simulators.linear_gaussian import LinearGaussianSED
 from posteriorcheck.simulators.nonlinear_sed import NonlinearSED
 

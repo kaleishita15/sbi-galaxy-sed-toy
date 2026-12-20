@@ -4,10 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..inference.npe import sample_npe
 from ..reference.exact_gaussian import exact_posterior
 from ..simulators.linear_gaussian import LinearGaussianSED
-from .c2st import c2st
 
 
 def gaussian_kl(mu_p: np.ndarray, cov_p: np.ndarray, mu_q: np.ndarray, cov_q: np.ndarray) -> float:
@@ -35,6 +33,9 @@ def compare_npe_to_exact(
     All stochastic inputs are explicit: `rng` supplies the exact-posterior draws
     (and, by default, the C2ST seed), while `sample_seed` controls NPE sampling.
     """
+    from ..inference.npe import sample_npe
+    from .c2st import c2st
+
     mu_true, cov_true = exact_posterior(sim, x_obs)
     npe_samples = sample_npe(posterior, x_obs, n_samples, seed=sample_seed)
     true_samples = rng.multivariate_normal(mu_true, cov_true, size=n_samples)

@@ -1,0 +1,4 @@
+site/ export-ignore
+scripts/ export-ignore
+figures/ export-ignore
+.github/ export-ignore
